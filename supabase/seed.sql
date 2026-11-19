@@ -233,3 +233,58 @@ JOIN sample_users
 JOIN sample_equipment
   ON sample_equipment.ordinal = (sample_numbers.number - 1) % sample_equipment.total + 1
 ON CONFLICT (id) DO NOTHING;
+
+-- Add one credit-history entry for each sample reservation.
+WITH sample_reservations AS (
+  SELECT r.*, row_number() OVER (ORDER BY r.id) AS number
+  FROM public.reservations r
+  WHERE r.id BETWEEN '44444444-4444-4444-4444-444444444441'::uuid
+                  AND '44444444-4444-4444-4444-444444444450'::uuid
+     OR r.id IN (
+       SELECT md5('sample-reservation-' || generate_series)::uuid
+       FROM generate_series(1, 190)
+     )
+)
+INSERT INTO public.credit_history (
+  id,
+  user_id,
+  amount,
+  reason,
+  description,
+  reservation_id,
+  author_id,
+  created_at
+)
+SELECT
+  md5('sample-credit-history-' || sample_reservations.number)::uuid,
+  sample_reservations.user_id,
+  CASE sample_reservations.number % 5
+    WHEN 0 THEN CASE WHEN sample_reservations.is_free THEN 0
+      ELSE (sample_reservations.end_date - sample_reservations.start_date + 1) * equipment_types.credit_cost_per_day END
+    WHEN 1 THEN CASE WHEN sample_reservations.is_free THEN 0
+      ELSE -((sample_reservations.end_date - sample_reservations.start_date + 1) * equipment_types.credit_cost_per_day) END
+    WHEN 2 THEN (sample_reservations.number % 9 + 1) * CASE WHEN sample_reservations.number % 2 = 0 THEN 1 ELSE -1 END
+    WHEN 3 THEN (sample_reservations.number % 4 + 1) * CASE WHEN sample_reservations.number % 2 = 0 THEN 1 ELSE -1 END
+    ELSE sample_reservations.number % 41 + 10
+  END,
+  CASE sample_reservations.number % 5
+    WHEN 0 THEN 'reservation_refund'::public.credit_transaction_reason
+    WHEN 1 THEN 'reservation_charge'::public.credit_transaction_reason
+    WHEN 2 THEN 'reservation_adjustment'::public.credit_transaction_reason
+    WHEN 3 THEN 'admin_adjustment'::public.credit_transaction_reason
+    ELSE 'work_credit'::public.credit_transaction_reason
+  END,
+  CASE sample_reservations.number % 5
+    WHEN 0 THEN 'Sample reservation refund'
+    WHEN 1 THEN 'Sample reservation charge'
+    WHEN 2 THEN 'Sample reservation adjustment'
+    WHEN 3 THEN 'Sample administrator adjustment'
+    ELSE 'Sample work credit'
+  END,
+  sample_reservations.id,
+  '33333333-3333-3333-3333-333333333333'::uuid,
+  sample_reservations.created_at + (sample_reservations.number % 4) * INTERVAL '1 day'
+FROM sample_reservations
+JOIN public.equipment ON equipment.id = sample_reservations.equipment_id
+JOIN public.equipment_types ON equipment_types.id = equipment.type_id
+ON CONFLICT (id) DO NOTHING;
