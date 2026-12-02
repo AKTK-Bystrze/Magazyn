@@ -71,3 +71,24 @@ updates:
     labels:
       - "dependencies"
       - "ci"
+
+  # Docker (Backend, Frontend, Compose)
+  - package-ecosystem: "docker"
+    directories:
+      - "/infra/backend"
+      - "/infra/frontend"
+      - "/infra"
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "infra"

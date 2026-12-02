@@ -28,7 +28,7 @@ on:
         description: 'Validate PR Title'
         required: false
         type: boolean
-        default: true
+        default: false
       run_lint_backend:
         description: 'Lint Backend'
         required: false

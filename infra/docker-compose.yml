@@ -83,7 +83,7 @@ services:
         tag: "{{.Name}}"
 
   caddy:
-    image: caddy:alpine
+    image: caddy:2.11.3-alpine
     container_name: magazyn-caddy
     restart: always
     ports:

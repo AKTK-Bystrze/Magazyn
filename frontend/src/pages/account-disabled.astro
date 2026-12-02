@@ -84,15 +84,8 @@ const user = Astro.locals.user;
   <script>
     const SUCCESS_REDIRECT_DELAY_MS = 1500;
 
-    /**
-     * Helper function to update status message
-     * Eliminates repeated querySelector calls
-     * @param {Element} element
-     * @param {string} text
-     * @param {string} className
-     */
-    // @ts-expect-error Type element any used because this is vanilla JS
-    function setStatusMessage(element, text, className) {
+    /** Helper function to update status message. */
+    function setStatusMessage(element: Element, text: string, className: string) {
       const p = element.querySelector("p");
       if (p) {
         p.textContent = text;

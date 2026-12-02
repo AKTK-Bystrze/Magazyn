@@ -162,6 +162,8 @@ func BenchmarkSanitizeSearchTerm(b *testing.B) {
 func BenchmarkValidateUUID(b *testing.B) {
 	uuid := "550e8400-e29b-41d4-a716-446655440000"
 	for i := 0; i < b.N; i++ {
-		_ = ValidateUUID(uuid)
+		if err := ValidateUUID(uuid); err != nil {
+			b.Fatal(err)
+		}
 	}
 }

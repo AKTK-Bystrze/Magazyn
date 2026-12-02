@@ -25,6 +25,8 @@ linters:
     - nilerr
     - depguard
   settings:
+    errcheck:
+      check-blank: true
     revive:
       enable-all-rules: false
       rules:

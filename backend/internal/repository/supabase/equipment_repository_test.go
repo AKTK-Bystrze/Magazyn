@@ -79,7 +79,8 @@ func TestEquipmentRepository_GetInternalIDCheck(t *testing.T) {
 
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(tc.statusCode)
-				_, _ = w.Write([]byte(tc.responseBody))
+				_, writeErr := w.Write([]byte(tc.responseBody))
+				assert.NoError(t, writeErr)
 			}))
 			defer server.Close()
 

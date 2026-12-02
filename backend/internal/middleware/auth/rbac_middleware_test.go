@@ -110,7 +110,8 @@ func TestRequireRoles_PassesRequestThrough(t *testing.T) {
 	next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		receivedRequest = r
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		err := json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+		assert.NoError(t, err)
 	})
 	middleware := RequireRoles("admin")(next)
 	profile := &types.PublicProfilesSelect{
