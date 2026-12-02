@@ -1,4 +1,3 @@
-import * as React from "react";
 import { TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { SortConfig } from "@/lib/hooks/useTableSort";
 

@@ -61,7 +61,8 @@ func (r *equipmentRepository) GetTypeByID(ctx context.Context, typeID string) (*
 }
 
 func (r *equipmentRepository) GetInternalIDCheck(ctx context.Context, typeID string, internalID string) (bool, error) {
-	data, _, err := r.client.From(constants.TableEquipment).
+	client := getClientWithAuth(ctx, r.client, r.supabaseURL, r.supabaseKey)
+	data, _, err := client.From(constants.TableEquipment).
 		Select("id", "exact", false).
 		Eq("type_id", typeID).
 		Eq("internal_id", internalID).

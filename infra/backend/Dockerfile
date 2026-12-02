@@ -17,7 +17,7 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o main ./cmd/api/main.go
 
 # --- Runtime Stage ---
-FROM alpine:latest AS runtime
+FROM alpine:3.24 AS runtime
 
 # Install ca-certificates for HTTPS requests
 RUN apk add --no-cache ca-certificates

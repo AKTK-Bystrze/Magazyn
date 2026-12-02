@@ -4,25 +4,23 @@ import { z } from "zod";
  * Zod schema for validating backend EquipmentDTO responses
  * Provides runtime validation to catch API contract violations
  */
-export const equipmentDTOSchema = z
-  .object({
-    id: z.string().uuid("Equipment ID must be a valid UUID"),
-    internal_id: z.string().min(1, "Internal ID is required"),
-    type_id: z.string().uuid("Type ID must be a valid UUID"),
-    type_name: z.string().min(1, "Type name is required"),
-    name: z.string().nullable(),
-    description: z.string().nullable(),
-    status: z.enum(["ok", "broken", "blocked"], {
-      message: 'Status must be "ok", "broken" or "blocked"',
-    }),
-    credit_cost_per_day: z.number().int().min(0, "Credit cost must be non-negative"),
-    image_url: z.string().nullable(),
-    is_favorite: z.boolean().optional(),
-    is_archived: z.boolean(),
-    created_at: z.string(),
-    updated_at: z.string().nullable().optional(),
-  })
-  .passthrough();
+export const equipmentDTOSchema = z.looseObject({
+  id: z.uuid("Equipment ID must be a valid UUID"),
+  internal_id: z.string().min(1, "Internal ID is required"),
+  type_id: z.uuid("Type ID must be a valid UUID"),
+  type_name: z.string().min(1, "Type name is required"),
+  name: z.string().nullable(),
+  description: z.string().nullable(),
+  status: z.enum(["ok", "broken", "blocked"], {
+    message: 'Status must be "ok", "broken" or "blocked"',
+  }),
+  credit_cost_per_day: z.number().int().min(0, "Credit cost must be non-negative"),
+  image_url: z.string().nullable(),
+  is_favorite: z.boolean().optional(),
+  is_archived: z.boolean(),
+  created_at: z.string(),
+  updated_at: z.string().nullable().optional(),
+});
 
 /**
  * Zod schema for pagination response
@@ -46,7 +44,7 @@ export const equipmentListResponseDTOSchema = z.object({
  * Zod schema for equipment type DTO
  */
 export const equipmentTypeDTOSchema = z.object({
-  id: z.string().uuid("Equipment type ID must be a valid UUID"),
+  id: z.uuid("Equipment type ID must be a valid UUID"),
   name: z.string().min(1, "Type name is required"),
   credit_cost_per_day: z.number().int().min(0, "Credit cost must be non-negative"),
   created_at: z.string(),

@@ -216,3 +216,29 @@ func TestCheckAvailability_FreeDates_ReturnsAvailable(t *testing.T) {
 	assert.True(t, resp.IsAvailable, "Equipment should be available (no overlapping reservations)")
 	t.Logf("✓ Availability check correctly identifies free dates")
 }
+
+func TestEquipmentCreate_DuplicateInternalID_ReturnsConflict(t *testing.T) {
+	fixture := setupEquipmentTestFixture(t)
+	defer fixture.teardown()
+	ctx := context.Background()
+
+	internalID := "INT-DUP-" + time.Now().Format("150405.000000")
+	name := "Integration Duplicate Test " + internalID
+	cmd := types.CreateEquipmentCommand{
+		InternalID: internalID,
+		TypeID:     fixture.typeID,
+		Name:       &name,
+	}
+
+	created, err := fixture.svc.Create(ctx, cmd, fixture.testUserID)
+	require.NoError(t, err)
+	require.NotNil(t, created)
+	fixture.cleanup = append(fixture.cleanup, func() {
+		fixture.client.From("equipment").Delete("", "").Eq("id", created.ID).Execute()
+	})
+
+	dup, err := fixture.svc.Create(ctx, cmd, fixture.testUserID)
+	assert.Nil(t, dup)
+	require.Error(t, err)
+	assert.IsType(t, &types.ConflictError{}, err)
+}

@@ -5,7 +5,7 @@ import { z } from "zod";
  * Validates snake_case structure from API response
  */
 const conflictingReservationDTOSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   start_date: z.string(),
   end_date: z.string(),
   status: z.string(),
@@ -23,7 +23,7 @@ const conflictingReservationDTOSchema = z.object({
  * - conflicting_reservations: array of conflicting reservations (optional)
  */
 export const equipmentAvailabilityDTOSchema = z.object({
-  equipment_id: z.string().uuid(),
+  equipment_id: z.uuid(),
   is_available: z.boolean(),
   conflicting_reservations: z.array(conflictingReservationDTOSchema).optional().default([]),
 });

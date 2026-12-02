@@ -158,8 +158,14 @@ cmd_status() {
   echo ""
 
   info "Recent Backups:"
-  # shellcheck disable=SC2012
-  ls -lh "${ROOT_DIR}/infra/backups/daily"/public-rollback-*.sql.gz 2>/dev/null | tail -n 5 || echo "No backups found."
+  local backups=("${ROOT_DIR}/infra/backups/daily"/public-rollback-*.sql.gz)
+  if [ -e "${backups[0]}" ]; then
+    local count=${#backups[@]}
+    local start=$(( count > 5 ? count - 5 : 0 ))
+    ls -lh -- "${backups[@]:start}"
+  else
+    echo "No backups found."
+  fi
 }
 
 cmd_prune() {
@@ -176,21 +182,6 @@ cmd_prune() {
   find /tmp -maxdepth 1 -name "magazyn-admin-*" -mtime +1 -not -path "${ADMIN_TMP_DIR:-}" -exec rm -rf {} + 2>/dev/null || true
 
   ok "Prune complete."
-}
-
-cmd_pick_tag() { pick_tag; }
-cmd_pick_commit() { pick_commit; }
-
-cmd_deploy_tag() {
-  local tag
-  tag=$(pick_tag)
-  [ -n "$tag" ] && cmd_deploy "$tag" "$@"
-}
-
-cmd_deploy_commit() {
-  local commit
-  commit=$(pick_commit)
-  [ -n "$commit" ] && cmd_deploy "$commit" "$@"
 }
 
 cmd_deploy() {
@@ -361,7 +352,6 @@ cmd_rollback() {
   echo -e "${GREEN}${BOLD}Rollback to ${target_tag} complete!${NC}"
 }
 
-# shellcheck disable=SC2119
 show_menu() {
   echo -e "${CYAN}${BOLD}=== Magazyn Admin Cockpit ===${NC}"
   PS3="Select an option [1-10]: "
@@ -375,28 +365,33 @@ show_menu() {
                 "View system status" \
                 "Prune unused Docker images" \
                 "Exit"; do
-    case "$REPLY" in
-      1)
+    case "$opt" in
+      "Deploy release tag")
         local tag
         tag=$(pick_tag)
         [ -n "$tag" ] && cmd_deploy "$tag"
         break
         ;;
-      2)
+      "Deploy commit ID")
         local commit
         commit=$(pick_commit)
         [ -n "$commit" ] && cmd_deploy "$commit"
         break
         ;;
-      3) cmd_rollback; break ;;
-      4) cmd_doctor; break ;;
-      5) cmd_sanity; break ;;
-      6) cmd_backup; break ;;
-      7) cmd_restore; break ;;
-      8) cmd_status; break ;;
-      9) cmd_prune; break ;;
-      10|q|Q) exit 0 ;;
-      *) echo "Invalid option" ;;
+      "Rollback release") cmd_rollback; break ;;
+      "Run system diagnostics (doctor)") cmd_doctor; break ;;
+      "Run sanity check") cmd_sanity; break ;;
+      "Create database backup snapshot") cmd_backup; break ;;
+      "Restore database from snapshot") cmd_restore; break ;;
+      "View system status") cmd_status; break ;;
+      "Prune unused Docker images") cmd_prune; break ;;
+      "Exit") exit 0 ;;
+      *)
+        if [[ "$REPLY" =~ ^[qQ]$ ]]; then
+          exit 0
+        fi
+        echo "Invalid option"
+        ;;
     esac
   done
 }

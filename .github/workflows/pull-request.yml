@@ -54,6 +54,21 @@ on:
         required: false
         type: boolean
         default: true
+      run_lint_infra:
+        description: 'Lint Infra & Scripts'
+        required: false
+        type: boolean
+        default: true
+      run_security_scan:
+        description: 'Security Scan (Trivy & govulncheck)'
+        required: false
+        type: boolean
+        default: true
+      run_sast_semgrep:
+        description: 'SAST (Semgrep)'
+        required: false
+        type: boolean
+        default: true
   pull_request:
     branches: [ main ]
 
@@ -196,7 +211,7 @@ jobs:
     name: Lint Infra & Scripts
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || inputs.run_lint_infra
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Actionlint
@@ -209,7 +224,7 @@ jobs:
     name: Security Scan (Secrets, SCA, Go Vulns)
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || inputs.run_security_scan
     permissions:
       contents: read
       security-events: write
@@ -234,15 +249,15 @@ jobs:
 
       - name: Go Vulnerability Check (govulncheck)
         working-directory: ./backend
-        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 
   sast-semgrep:
     name: SAST (Semgrep)
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || inputs.run_sast_semgrep
     container:
-      image: semgrep/semgrep
+      image: semgrep/semgrep:1.187.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Run Semgrep

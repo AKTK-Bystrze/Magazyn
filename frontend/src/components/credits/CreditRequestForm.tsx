@@ -43,7 +43,7 @@ export function CreditRequestForm({ initialData, onSuccess, onCancel }: Props) {
     loadUsers();
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 

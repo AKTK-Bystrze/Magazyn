@@ -65,20 +65,25 @@ cp -f "${PUBLIC_FILE}" "${BACKUPS_DIR}/latest-public-rollback.sql.gz"
 cp -f "${AUTH_FILE}" "${BACKUPS_DIR}/latest-public-auth.sql.gz"
 safe_chown "${BACKUPS_DIR}/latest-public-rollback.sql.gz" "${BACKUPS_DIR}/latest-public-auth.sql.gz"
 
+rotate_backups() {
+    local dir="$1" pattern="$2" keep="$3"
+    find "${dir}" -maxdepth 1 -type f -name "${pattern}" -printf '%T@ %p\n' 2>/dev/null \
+        | sort -rn \
+        | tail -n +"$((keep + 1))" \
+        | cut -d' ' -f2- \
+        | xargs -r rm -f 2>/dev/null || true
+}
+
 echo "Rotating Daily backups (keeping 7)..."
-# shellcheck disable=SC2012
-ls -1t "${DAILY_DIR}"/public-rollback-*.sql.gz 2>/dev/null | tail -n +8 | xargs rm -f 2>/dev/null || true
-# shellcheck disable=SC2012
-ls -1t "${DAILY_DIR}"/public-auth-*.sql.gz 2>/dev/null | tail -n +8 | xargs rm -f 2>/dev/null || true
+rotate_backups "${DAILY_DIR}" 'public-rollback-*.sql.gz' 7
+rotate_backups "${DAILY_DIR}" 'public-auth-*.sql.gz' 7
 
 echo "Rotating Weekly backups (keeping 4)..."
 if [ "$DAY_OF_WEEK" -eq 7 ]; then
     cp -f "${PUBLIC_FILE}" "${WEEKLY_DIR}/"
     cp -f "${AUTH_FILE}" "${WEEKLY_DIR}/"
-    # shellcheck disable=SC2012
-    ls -1t "${WEEKLY_DIR}"/public-rollback-*.sql.gz 2>/dev/null | tail -n +5 | xargs rm -f 2>/dev/null || true
-    # shellcheck disable=SC2012
-    ls -1t "${WEEKLY_DIR}"/public-auth-*.sql.gz 2>/dev/null | tail -n +5 | xargs rm -f 2>/dev/null || true
+    rotate_backups "${WEEKLY_DIR}" 'public-rollback-*.sql.gz' 4
+    rotate_backups "${WEEKLY_DIR}" 'public-auth-*.sql.gz' 4
 fi
 
 echo "Created snapshot: ${PUBLIC_FILE}"

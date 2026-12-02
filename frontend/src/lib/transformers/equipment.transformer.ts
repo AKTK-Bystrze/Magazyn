@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { EquipmentSearchItem, EquipmentType, PaginationMeta } from "@/types";
 import { defaultLogger as logger } from "@/lib/utils/logger";
 import {
@@ -20,7 +21,7 @@ export function transformEquipmentDTO(dto: unknown): EquipmentSearchItem {
 
   if (!validated.success) {
     logger.error("Equipment DTO validation failed", {
-      errors: validated.error.format(),
+      errors: z.treeifyError(validated.error),
       receivedData: dto,
     });
     throw new Error("Invalid equipment data received from API");
@@ -60,7 +61,7 @@ export function transformEquipmentListResponse(response: unknown): {
 
   if (!validated.success) {
     logger.error("Equipment list response validation failed", {
-      errors: JSON.stringify(validated.error.format(), null, 2),
+      errors: JSON.stringify(z.treeifyError(validated.error), null, 2),
       receivedData: JSON.stringify(response, null, 2),
     });
     throw new Error("Invalid equipment list data received from API");
@@ -91,7 +92,7 @@ function transformEquipmentTypeDTO(dto: unknown): EquipmentType {
 
   if (!validated.success) {
     logger.error("Equipment type DTO validation failed", {
-      errors: validated.error.format(),
+      errors: z.treeifyError(validated.error),
       receivedData: dto,
     });
     throw new Error("Invalid equipment type data received from API");
@@ -119,7 +120,7 @@ export function transformEquipmentTypesResponse(response: unknown): EquipmentTyp
 
   if (!validated.success) {
     logger.error("Equipment types response validation failed", {
-      errors: validated.error.format(),
+      errors: z.treeifyError(validated.error),
       receivedData: response,
     });
     throw new Error("Invalid equipment types data received from API");

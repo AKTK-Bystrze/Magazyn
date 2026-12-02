@@ -5,7 +5,7 @@ import { z } from "zod";
  * Ensures runtime type safety when loading persisted data
  */
 const cartItemSchema = z.object({
-  equipmentId: z.string().uuid(),
+  equipmentId: z.uuid(),
   name: z.string().min(1),
   typeName: z.string().min(1),
   description: z.string().nullable(),

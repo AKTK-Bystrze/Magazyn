@@ -76,7 +76,10 @@ func (s *EquipmentService) Update(ctx context.Context, id string, cmd types.Upda
 			logger.Errorf(ctx, "Failed to create status change log: %v", logErr)
 		}
 	}
-	typ, _ := s.repo.GetTypeByID(ctx, updated.TypeID)
+	typ, typeErr := s.repo.GetTypeByID(ctx, updated.TypeID)
+	if typeErr != nil {
+		logger.Warnf(ctx, "Failed to load equipment type %s after update: %v", updated.TypeID, typeErr)
+	}
 	typeName := ""
 	cost := int32(0)
 	if typ != nil {

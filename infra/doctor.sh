@@ -74,11 +74,16 @@ info "Checking PostgreSQL database connectivity..."
 if [ -n "${DB_CONNECTION_STRING:-}" ]; then
   DB_HOST_PORT="${DB_CONNECTION_STRING##*@}"
   DB_HOST_PORT="${DB_HOST_PORT%%[/?]*}"
-  DB_HOST="${DB_HOST_PORT%%:*}"
-  if [[ "${DB_HOST_PORT}" == *:* ]]; then
-    DB_PORT="${DB_HOST_PORT##*:}"
+  if [[ "${DB_HOST_PORT}" =~ ^\[([^\]]+)\](:([0-9]+))?$ ]]; then
+    DB_HOST="${BASH_REMATCH[1]}"
+    DB_PORT="${BASH_REMATCH[3]:-5432}"
   else
-    DB_PORT="5432"
+    DB_HOST="${DB_HOST_PORT%%:*}"
+    if [[ "${DB_HOST_PORT}" == *:* ]]; then
+      DB_PORT="${DB_HOST_PORT##*:}"
+    else
+      DB_PORT="5432"
+    fi
   fi
   if nc -z -w3 "${DB_HOST}" "${DB_PORT}" 2>/dev/null; then
     ok "Database port reachable at ${DB_HOST}:${DB_PORT}"

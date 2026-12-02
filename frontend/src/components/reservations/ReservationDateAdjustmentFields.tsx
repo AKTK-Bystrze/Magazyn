@@ -1,4 +1,3 @@
-import * as React from "react";
 import { DateRangePicker } from "./DateRangePicker";
 import { CreditAdjustmentPreview } from "./CreditAdjustmentPreview";
 import { SignificantExtensionWarning } from "./SignificantExtensionWarning";

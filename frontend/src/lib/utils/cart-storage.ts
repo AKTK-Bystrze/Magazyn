@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { CartState } from "@/types/reservation-cart.types";
 import { cartStateSchema } from "@/lib/validators/cart.validator";
 import { STORAGE_KEY_CART } from "@/lib/config/constants";
@@ -33,7 +34,7 @@ export function loadCartFromStorage(): CartState | null {
     const validated = cartStateSchema.safeParse(parsed);
 
     if (!validated.success) {
-      logger.error("Invalid cart data in sessionStorage:", validated.error.format());
+      logger.error("Invalid cart data in sessionStorage:", z.treeifyError(validated.error));
       return null;
     }
 

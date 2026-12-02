@@ -119,7 +119,7 @@ export function CreateUserDialog({
   }, [formData]);
 
   const handleSubmit = React.useCallback(
-    async (e: React.FormEvent) => {
+    async (e: React.SubmitEvent<HTMLFormElement>) => {
       e.preventDefault();
 
       if (!validateForm()) {
