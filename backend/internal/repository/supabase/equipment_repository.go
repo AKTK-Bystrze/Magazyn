@@ -65,13 +65,18 @@ func (r *equipmentRepository) GetInternalIDCheck(ctx context.Context, typeID str
 		Select("id", "exact", false).
 		Eq("type_id", typeID).
 		Eq("internal_id", internalID).
-		Single().
+		Limit(1, "").
 		Execute()
 	if err != nil {
-		//nolint:nilerr // PostgREST .Single() returns an error when no matching row exists
-		return false, nil
+		return false, err
 	}
-	return len(data) > 2, nil
+	var rows []struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(data, &rows); err != nil {
+		return false, err
+	}
+	return len(rows) > 0, nil
 }
 
 func (r *equipmentRepository) Create(ctx context.Context, equipment types.PublicEquipmentInsert) (*types.PublicEquipmentSelect, error) {

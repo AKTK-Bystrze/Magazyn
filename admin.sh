@@ -203,11 +203,10 @@ cmd_deploy() {
   if [ -z "$target_ref" ]; then
     echo "Select deployment method:" >&2
     PS3="Select method [1-2]: "
-    # shellcheck disable=SC2034
     select method in "Deploy release tag" "Deploy commit ID"; do
-      case "$REPLY" in
-        1) target_ref=$(pick_tag); break ;;
-        2) target_ref=$(pick_commit); break ;;
+      case "$method" in
+        "Deploy release tag") target_ref=$(pick_tag); break ;;
+        "Deploy commit ID") target_ref=$(pick_commit); break ;;
         *) echo "Invalid option" ;;
       esac
     done
@@ -362,6 +361,7 @@ cmd_rollback() {
   echo -e "${GREEN}${BOLD}Rollback to ${target_tag} complete!${NC}"
 }
 
+# shellcheck disable=SC2119
 show_menu() {
   echo -e "${CYAN}${BOLD}=== Magazyn Admin Cockpit ===${NC}"
   PS3="Select an option [1-10]: "
@@ -388,13 +388,13 @@ show_menu() {
         [ -n "$commit" ] && cmd_deploy "$commit"
         break
         ;;
-      3) cmd_rollback "$@"; break ;;
-      4) cmd_doctor "$@"; break ;;
-      5) cmd_sanity "$@"; break ;;
-      6) cmd_backup "$@"; break ;;
-      7) cmd_restore "$@"; break ;;
+      3) cmd_rollback; break ;;
+      4) cmd_doctor; break ;;
+      5) cmd_sanity; break ;;
+      6) cmd_backup; break ;;
+      7) cmd_restore; break ;;
       8) cmd_status; break ;;
-      9) cmd_prune "$@"; break ;;
+      9) cmd_prune; break ;;
       10|q|Q) exit 0 ;;
       *) echo "Invalid option" ;;
     esac
@@ -427,15 +427,19 @@ EOF
 ACTION="${1:-}"
 case "${ACTION}" in
   help|-h|--help) show_help ;;
-  menu) show_menu "$@" ;;
-  "") if [ -t 0 ]; then show_menu "$@"; else show_help; fi ;;
+  menu) show_menu ;;
+  "") if [ -t 0 ]; then show_menu; else show_help; fi ;;
+  deploy)   shift; cmd_deploy "$@" ;;
+  rollback) shift; cmd_rollback "$@" ;;
+  doctor)   shift; cmd_doctor "$@" ;;
+  sanity)   shift; cmd_sanity "$@" ;;
+  backup)   shift; cmd_backup "$@" ;;
+  restore)  shift; cmd_restore "$@" ;;
+  status)   cmd_status ;;
+  prune)    shift; cmd_prune "$@" ;;
   *)
-    if declare -f "cmd_${ACTION}" >/dev/null; then
-      shift; "cmd_${ACTION}" "$@"
-    else
-      fail "Unknown command: ${ACTION}"
-      show_help
-      exit 1
-    fi
+    fail "Unknown command: ${ACTION}"
+    show_help
+    exit 1
     ;;
 esac

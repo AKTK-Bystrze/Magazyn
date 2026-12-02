@@ -13,7 +13,10 @@ func (s *EquipmentService) Create(ctx context.Context, cmd types.CreateEquipment
 	if err != nil {
 		return nil, types.NewNotFoundError("Equipment Type", cmd.TypeID)
 	}
-	exists, _ := s.repo.GetInternalIDCheck(ctx, cmd.TypeID, cmd.InternalID)
+	exists, err := s.repo.GetInternalIDCheck(ctx, cmd.TypeID, cmd.InternalID)
+	if err != nil {
+		return nil, err
+	}
 	if exists {
 		return nil, types.NewConflictError("Internal ID exists", nil)
 	}
