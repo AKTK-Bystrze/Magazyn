@@ -27,7 +27,10 @@ export const EQUIPMENT_STATUS_LABELS: Record<string, string> = {
   ALL: "Wszystkie statusy",
 };
 
-const EQUIPMENT_STATUS_VARIANTS: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+const EQUIPMENT_STATUS_VARIANTS: Record<
+  string,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
   ok: "default",
   broken: "destructive",
   blocked: "secondary",

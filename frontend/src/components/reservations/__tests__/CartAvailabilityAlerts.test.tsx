@@ -62,7 +62,6 @@ describe("CartAvailabilityAlerts", () => {
         submissionError={null}
         availabilityResult={conflictResult}
         equipmentBrowsePath="/equipment"
-        isAdmin={true}
       />
     );
 

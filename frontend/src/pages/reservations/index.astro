@@ -30,16 +30,14 @@ const initialScope = scopeParam === "all" ? "all" : "my";
       </a>
     </div>
 
-    {
-      success && (
-        <Alert className="mb-6 border-green-500 bg-green-50 dark:bg-green-950">
-          <CheckCircle2 className="h-4 w-4 text-green-600" />
-          <AlertDescription className="text-green-800 dark:text-green-200">
-            <strong>Sukces!</strong> Twoja rezerwacja została pomyślnie utworzona.
-          </AlertDescription>
-        </Alert>
-      )
-    }
+    {success && (
+      <Alert className="mb-6 border-green-500 bg-green-50 dark:bg-green-950">
+        <CheckCircle2 className="h-4 w-4 text-green-600" />
+        <AlertDescription className="text-green-800 dark:text-green-200">
+          <strong>Sukces!</strong> Twoja rezerwacja została pomyślnie utworzona.
+        </AlertDescription>
+      </Alert>
+    )}
 
     <ReservationListContainer
       mode="user"

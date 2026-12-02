@@ -49,10 +49,12 @@ export interface UseReservationDialogsReturn {
   currentUserBalance: number;
   handleModify: (reservation: ReservationListItem) => void;
   handleReturn: (reservation: ReservationListItem) => void;
+  handleRent: (reservation: ReservationListItem) => void;
   handleCancelClick: (reservation: ReservationListItem) => void;
   handleCancelAll: (reservations: ReservationListItem[]) => void;
   handleModifyDatesAll: (reservations: ReservationListItem[]) => void;
   handleReturnAll: (reservations: ReservationListItem[]) => void;
+  handleRentAll: (reservations: ReservationListItem[]) => void;
   handleCancelDialogClose: () => void;
   handleModifyDatesConfirm: (startDate: string, endDate: string) => Promise<void>;
   handleReturnConfirm: (command: UpdateReservationCommand) => Promise<void>;

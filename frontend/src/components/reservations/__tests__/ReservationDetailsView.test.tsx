@@ -24,6 +24,7 @@ describe("ReservationDetailsView", () => {
     endDate: "2026-06-05T18:00:00Z",
     creditCost: 40,
     createdAt: "2026-05-01T10:00:00Z",
+    updatedAt: null,
     auditTrail: [],
   };
 

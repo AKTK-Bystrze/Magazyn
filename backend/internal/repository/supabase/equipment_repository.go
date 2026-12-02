@@ -68,6 +68,7 @@ func (r *equipmentRepository) GetInternalIDCheck(ctx context.Context, typeID str
 		Single().
 		Execute()
 	if err != nil {
+		//nolint:nilerr // PostgREST .Single() returns an error when no matching row exists
 		return false, nil
 	}
 	return len(data) > 2, nil
