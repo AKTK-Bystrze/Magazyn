@@ -124,7 +124,9 @@ jobs:
       - name: Run E2E Tests
         working-directory: ./frontend
         if: inputs.supabase-mode == 'local' || (inputs.supabase-mode == 'remote' && steps.check_remote.outputs.available == 'true')
-        run: npx playwright test --workers=4 --retries=${{ inputs.retries }}
+        env:
+          RETRIES: ${{ inputs.retries }}
+        run: npx playwright test --workers=4 --retries="${RETRIES}"
 
       - name: Upload Playwright Report
         if: always()

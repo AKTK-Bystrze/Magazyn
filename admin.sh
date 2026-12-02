@@ -427,8 +427,8 @@ EOF
 ACTION="${1:-}"
 case "${ACTION}" in
   help|-h|--help) show_help ;;
-  menu) show_menu ;;
-  "") if [ -t 0 ]; then show_menu; else show_help; fi ;;
+  menu) show_menu "$@" ;;
+  "") if [ -t 0 ]; then show_menu "$@"; else show_help; fi ;;
   *)
     if declare -f "cmd_${ACTION}" >/dev/null; then
       shift; "cmd_${ACTION}" "$@"
