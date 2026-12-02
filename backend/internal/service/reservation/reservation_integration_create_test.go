@@ -5,8 +5,9 @@ package reservation_test
 import (
 	"context"
 	"encoding/json"
-	"magazyn/backend/internal/types"
 	"testing"
+
+	"magazyn/backend/internal/types"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -86,7 +87,7 @@ func TestTodayReservation(t *testing.T) {
 			actualCost := balanceBefore - resp.RemainingBalance
 			assert.Equal(t, fixture.costPerDay*tt.expectedDays, actualCost)
 			fixture.cleanup = append(fixture.cleanup, func() {
-				fixture.client.From("reservations").Delete("", "").Eq("id", resp.Reservations[0].ID).Execute()
+				fixture.cleanupByID("reservations", resp.Reservations[0].ID)
 			})
 		})
 	}
@@ -125,7 +126,7 @@ func TestCostCalculation_Matrix(t *testing.T) {
 			actualCost := balanceBefore - resp.RemainingBalance
 			assert.Equal(t, expectedCost, actualCost)
 			t.Logf("Cost for %d days: %d credits ✓", tt.wantDays, actualCost)
-			fixture.client.From("reservations").Delete("", "").Eq("id", resp.Reservations[0].ID).Execute()
+			fixture.cleanupByID("reservations", resp.Reservations[0].ID)
 		})
 	}
 }
@@ -153,8 +154,8 @@ func TestMultiReservation_SameEquipmentDifferentDates(t *testing.T) {
 	assert.Len(t, resp.Reservations, 2)
 	t.Logf("Batch reservation successful. IDs: %s, %s", resp.Reservations[0].ID, resp.Reservations[1].ID)
 	fixture.cleanup = append(fixture.cleanup, func() {
-		fixture.client.From("reservations").Delete("", "").Eq("id", resp.Reservations[0].ID).Execute()
-		fixture.client.From("reservations").Delete("", "").Eq("id", resp.Reservations[1].ID).Execute()
+		fixture.cleanupByID("reservations", resp.Reservations[0].ID)
+		fixture.cleanupByID("reservations", resp.Reservations[1].ID)
 	})
 }
 
@@ -238,7 +239,7 @@ func TestFreeReservation_AdminCanCreateWithoutDeductingCredits(t *testing.T) {
 	assert.Equal(t, balanceBefore, balanceAfter, "Balance should remain unchanged for free reservation")
 	t.Logf("Balance after free reservation: %d credits (unchanged) ✓", balanceAfter)
 	fixture.cleanup = append(fixture.cleanup, func() {
-		fixture.client.From("reservations").Delete("", "").Eq("id", resp.Reservations[0].ID).Execute()
+		fixture.cleanupByID("reservations", resp.Reservations[0].ID)
 	})
 }
 
@@ -264,7 +265,7 @@ func TestTS2_AdminCreatesReservationForUser(t *testing.T) {
 	assert.Equal(t, 3*fixture.costPerDay, targetUserBalance-fixture.getUserBalance(fixture.testUserID), "3-day cost from TARGET user")
 	assert.Equal(t, adminBalance, fixture.getUserBalance(fixture.testUser2ID), "Admin balance must not change")
 	fixture.cleanup = append(fixture.cleanup, func() {
-		fixture.client.From("reservations").Delete("", "").Eq("id", resp.Reservations[0].ID).Execute()
+		fixture.cleanupByID("reservations", resp.Reservations[0].ID)
 	})
 	t.Logf("✓ TS-2: Admin created reservation for user, credits deducted from target")
 }

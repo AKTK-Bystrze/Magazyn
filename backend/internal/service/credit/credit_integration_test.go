@@ -6,13 +6,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
+	"testing"
+	"time"
+
 	"magazyn/backend/internal/config"
 	"magazyn/backend/internal/repository/supabase"
 	"magazyn/backend/internal/service/credit"
 	"magazyn/backend/internal/types"
-	"os"
-	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -29,7 +30,7 @@ type creditTestFixture struct {
 }
 
 func setupCreditTestFixture(t *testing.T) *creditTestFixture {
-	_ = os.Setenv("ENV_FILE_PATH", "../../../../.env")
+	t.Setenv("ENV_FILE_PATH", "../../../../.env")
 	_, err := config.LoadConfig()
 	require.NoError(t, err, "Failed to load config")
 	supabaseURL := os.Getenv("PUBLIC_SUPABASE_URL")
@@ -98,10 +99,12 @@ func (f *creditTestFixture) createTestCreditEntry(userID string, amount int32, r
 	require.NotEmpty(f.t, created)
 	entryID := created[0].ID
 	f.cleanup = append(f.cleanup, func() {
-		f.client.From("credit_history").
+		if _, _, delErr := f.client.From("credit_history").
 			Delete("", "").
 			Eq("id", entryID).
-			Execute()
+			Execute(); delErr != nil {
+			f.t.Logf("cleanup failed for credit_history %s: %v", entryID, delErr)
+		}
 	})
 	return uniqueDesc
 }

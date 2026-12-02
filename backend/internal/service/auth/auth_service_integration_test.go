@@ -5,13 +5,14 @@ package auth_test
 import (
 	"context"
 	"fmt"
+	"os"
+	"testing"
+	"time"
+
 	"magazyn/backend/internal/repository/supabase"
 	"magazyn/backend/internal/service/auth"
 	"magazyn/backend/internal/testutils"
 	"magazyn/backend/internal/types"
-	"os"
-	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -36,7 +37,9 @@ func TestLogin_Integration(t *testing.T) {
 	user, err := testutils.CreateTestUser(email, password)
 	require.NoError(t, err, "User creation must succeed for TestLogin_Integration")
 	defer func() {
-		_ = testutils.DeleteTestUser(user.ID.String())
+		if delErr := testutils.DeleteTestUser(user.ID.String()); delErr != nil {
+			t.Logf("cleanup failed for test user %s: %v", user.ID.String(), delErr)
+		}
 	}()
 
 	t.Run("sends magic link to valid email", func(t *testing.T) {
@@ -64,7 +67,9 @@ func TestGetSession_Integration(t *testing.T) {
 	user, err := testutils.CreateTestUser(email, password)
 	require.NoError(t, err, "User creation must succeed for TestGetSession_Integration")
 	defer func() {
-		testutils.DeleteTestUser(user.ID.String())
+		if delErr := testutils.DeleteTestUser(user.ID.String()); delErr != nil {
+			t.Logf("cleanup failed for test user %s: %v", user.ID.String(), delErr)
+		}
 	}()
 	tokenResp, err := testutils.TestClient.Auth.SignInWithEmailPassword(email, password)
 	require.NoError(t, err, "Failed to sign in test user")

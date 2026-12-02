@@ -6,9 +6,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"testing"
+
 	"magazyn/backend/internal/constants"
 	"magazyn/backend/internal/types"
-	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -23,10 +24,12 @@ func TestTS1_BrokenEquipmentCannotBeReserved(t *testing.T) {
 		Execute()
 	require.NoError(t, err)
 	fixture.cleanup = append(fixture.cleanup, func() {
-		fixture.client.From("equipment").
+		if _, _, resetErr := fixture.client.From("equipment").
 			Update(map[string]interface{}{"status": constants.EquipmentStatusOK}, "", "").
 			Eq("id", fixture.equipmentID).
-			Execute()
+			Execute(); resetErr != nil {
+			t.Logf("cleanup failed to reset equipment %s status: %v", fixture.equipmentID, resetErr)
+		}
 	})
 	ctx := context.Background()
 	cmd := types.CreateReservationsCommand{

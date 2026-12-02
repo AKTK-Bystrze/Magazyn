@@ -6,13 +6,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"testing"
+	"time"
+
 	"magazyn/backend/internal/repository/supabase"
 	"magazyn/backend/internal/service/email"
 	"magazyn/backend/internal/service/reservation"
 	"magazyn/backend/internal/testutils"
 	"magazyn/backend/internal/types"
-	"testing"
-	"time"
 
 	"github.com/stretchr/testify/require"
 	supa "github.com/supabase-community/supabase-go"
@@ -88,7 +89,7 @@ func createUniqueEquipment(t *testing.T, fixture *dateTestFixture) {
 	fixture.equipmentID = createdEq[0].ID
 	t.Logf("Created test equipment: %s (cost: %d/day)", fixture.equipmentID, fixture.costPerDay)
 	fixture.cleanup = append(fixture.cleanup, func() {
-		fixture.client.From("equipment").Delete("", "").Eq("id", fixture.equipmentID).Execute()
+		fixture.cleanupByID("equipment", fixture.equipmentID)
 	})
 }
 func setupTestUsers(t *testing.T, fixture *dateTestFixture) {
@@ -116,6 +117,11 @@ func (f *dateTestFixture) teardown() {
 		f.cleanup[i]()
 	}
 }
+func (f *dateTestFixture) cleanupByID(table, id string) {
+	if _, _, err := f.client.From(table).Delete("", "").Eq("id", id).Execute(); err != nil {
+		f.t.Logf("cleanup failed for %s (%s): %v", table, id, err)
+	}
+}
 func (f *dateTestFixture) createTestReservation(
 	userID string,
 	startDays int,
@@ -140,7 +146,7 @@ func (f *dateTestFixture) createTestReservation(
 	}
 	reservationID := resp.Reservations[0].ID
 	f.cleanup = append(f.cleanup, func() {
-		f.client.From("reservations").Delete("", "").Eq("id", reservationID).Execute()
+		f.cleanupByID("reservations", reservationID)
 	})
 	return reservationID, nil
 }

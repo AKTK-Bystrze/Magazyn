@@ -6,14 +6,15 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
+	"testing"
+	"time"
+
 	"magazyn/backend/internal/config"
 	"magazyn/backend/internal/repository/supabase"
 	"magazyn/backend/internal/service/credit"
 	"magazyn/backend/internal/service/user"
 	"magazyn/backend/internal/types"
-	"os"
-	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -32,7 +33,7 @@ type userTestFixture struct {
 }
 
 func setupUserTestFixture(t *testing.T) *userTestFixture {
-	_ = os.Setenv("ENV_FILE_PATH", "../../../../.env")
+	t.Setenv("ENV_FILE_PATH", "../../../../.env")
 	_, err := config.LoadConfig()
 	require.NoError(t, err)
 	supabaseURL := os.Getenv("PUBLIC_SUPABASE_URL")
@@ -73,9 +74,18 @@ func setupUserTestFixture(t *testing.T) *userTestFixture {
 	if f.adminID == "" {
 		f.adminID = profiles[0].ID
 	}
-	_, _, _ = client.From("profiles").Update(map[string]interface{}{"credit_balance": int32(1000)}, "", "").Eq("id", f.user1ID).Execute()
-	_, _, _ = client.From("profiles").Update(map[string]interface{}{"credit_balance": int32(1000)}, "", "").Eq("id", f.user2ID).Execute()
+	f.setUserBalance(f.user1ID, 1000)
+	f.setUserBalance(f.user2ID, 1000)
 	return f
+}
+func (f *userTestFixture) setUserBalance(userID string, balance int32) {
+	_, _, err := f.client.From("profiles").Update(map[string]interface{}{"credit_balance": balance}, "", "").Eq("id", userID).Execute()
+	require.NoError(f.t, err)
+}
+func (f *userTestFixture) resetUserBalance(userID string, balance int32) {
+	if _, _, err := f.client.From("profiles").Update(map[string]interface{}{"credit_balance": balance}, "", "").Eq("id", userID).Execute(); err != nil {
+		f.t.Logf("cleanup failed to reset user %s balance: %v", userID, err)
+	}
 }
 func (f *userTestFixture) teardown() {
 	for i := len(f.cleanup) - 1; i >= 0; i-- {
@@ -128,8 +138,8 @@ func TestTS4_BulkAdjustCredits_Integration(t *testing.T) {
 	}
 	t.Logf("✓ TS-4: BulkAdjustCredits deducted 50 from 2 users, history created")
 	fixture.cleanup = append(fixture.cleanup, func() {
-		_, _, _ = fixture.client.From("profiles").Update(map[string]interface{}{"credit_balance": balance1Before}, "", "").Eq("id", fixture.user1ID).Execute()
-		_, _, _ = fixture.client.From("profiles").Update(map[string]interface{}{"credit_balance": balance2Before}, "", "").Eq("id", fixture.user2ID).Execute()
+		fixture.resetUserBalance(fixture.user1ID, balance1Before)
+		fixture.resetUserBalance(fixture.user2ID, balance2Before)
 	})
 }
 func TestUpdateUser_CreditBalanceChangeRequiresAuditedAdjustment_Integration(t *testing.T) {
@@ -174,6 +184,6 @@ func TestTS4_UserViewsAuditHistory(t *testing.T) {
 	assert.True(t, found, "User should see the admin-applied 200-credit work_credit entry in their history")
 	t.Logf("✓ TS-4: User sees admin credit adjustment in credit history")
 	fixture.cleanup = append(fixture.cleanup, func() {
-		_, _, _ = fixture.client.From("profiles").Update(map[string]interface{}{"credit_balance": int32(1000)}, "", "").Eq("id", fixture.user1ID).Execute()
+		fixture.resetUserBalance(fixture.user1ID, 1000)
 	})
 }

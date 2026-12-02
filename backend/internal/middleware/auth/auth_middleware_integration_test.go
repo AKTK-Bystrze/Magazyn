@@ -4,15 +4,16 @@ package auth
 
 import (
 	"fmt"
-	"magazyn/backend/internal/appcontext"
-	"magazyn/backend/internal/repository/supabase"
-	"magazyn/backend/internal/testutils"
-	"magazyn/backend/internal/types"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"testing"
 	"time"
+
+	"magazyn/backend/internal/appcontext"
+	"magazyn/backend/internal/repository/supabase"
+	"magazyn/backend/internal/testutils"
+	"magazyn/backend/internal/types"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -31,7 +32,9 @@ func TestAuthMiddleware_Integration(t *testing.T) {
 	user, err := testutils.CreateTestUser(email, password)
 	require.NoError(t, err, "User creation must succeed for TestAuthMiddleware_Integration")
 	defer func() {
-		testutils.DeleteTestUser(user.ID.String())
+		if delErr := testutils.DeleteTestUser(user.ID.String()); delErr != nil {
+			t.Logf("cleanup failed for test user %s: %v", user.ID.String(), delErr)
+		}
 	}()
 	tokenResp, err := testutils.TestClient.Auth.SignInWithEmailPassword(email, password)
 	require.NoError(t, err, "Failed to sign in test user")
