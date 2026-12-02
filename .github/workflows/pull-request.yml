@@ -200,10 +200,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Actionlint
-        continue-on-error: true # Pre-existing SC2086 info warnings in _e2e-tests.yml
         uses: rhysd/actionlint@v1.7.7
       - name: ShellCheck
-        continue-on-error: true
         run: |
           find . -name '*.sh' -not -path '*/node_modules/*' -print0 | xargs -0 -r shellcheck
 
@@ -248,5 +246,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Run Semgrep
-        continue-on-error: true # Pre-existing findings in seed.sql and e2e helpers
-        run: semgrep scan --config p/default --config p/golang --config p/typescript --config p/react --error --quiet
+        run: semgrep scan --config p/default --config p/golang --config p/typescript --config p/react --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag --error --quiet

@@ -12,6 +12,7 @@ if [ ! -f "${ROOT_DIR}/.env" ]; then
 fi
 
 set -a
+# shellcheck source=/dev/null
 source <(sed 's/\r$//' "${ROOT_DIR}/.env")
 set +a
 
@@ -65,14 +66,18 @@ cp -f "${AUTH_FILE}" "${BACKUPS_DIR}/latest-public-auth.sql.gz"
 safe_chown "${BACKUPS_DIR}/latest-public-rollback.sql.gz" "${BACKUPS_DIR}/latest-public-auth.sql.gz"
 
 echo "Rotating Daily backups (keeping 7)..."
+# shellcheck disable=SC2012
 ls -1t "${DAILY_DIR}"/public-rollback-*.sql.gz 2>/dev/null | tail -n +8 | xargs rm -f 2>/dev/null || true
+# shellcheck disable=SC2012
 ls -1t "${DAILY_DIR}"/public-auth-*.sql.gz 2>/dev/null | tail -n +8 | xargs rm -f 2>/dev/null || true
 
 echo "Rotating Weekly backups (keeping 4)..."
 if [ "$DAY_OF_WEEK" -eq 7 ]; then
     cp -f "${PUBLIC_FILE}" "${WEEKLY_DIR}/"
     cp -f "${AUTH_FILE}" "${WEEKLY_DIR}/"
+    # shellcheck disable=SC2012
     ls -1t "${WEEKLY_DIR}"/public-rollback-*.sql.gz 2>/dev/null | tail -n +5 | xargs rm -f 2>/dev/null || true
+    # shellcheck disable=SC2012
     ls -1t "${WEEKLY_DIR}"/public-auth-*.sql.gz 2>/dev/null | tail -n +5 | xargs rm -f 2>/dev/null || true
 fi
 

@@ -100,13 +100,16 @@ jobs:
       - name: Check Remote Environment
         id: check_remote
         if: inputs.supabase-mode == 'remote'
+        env:
+          SUPABASE_URL: ${{ inputs.supabase-url }}
+          SUPABASE_ANON_KEY: ${{ inputs.supabase-anon-key }}
         run: |
-          if curl -s -f -o /dev/null "${{ inputs.supabase-url }}/rest/v1/?apikey=${{ inputs.supabase-anon-key }}"; then
-            echo "available=true" >> $GITHUB_OUTPUT
-            echo "✅ Remote environment is available." >> $GITHUB_STEP_SUMMARY
+          if curl -s -f -o /dev/null "${SUPABASE_URL}/rest/v1/?apikey=${SUPABASE_ANON_KEY}"; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "✅ Remote environment is available." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "available=false" >> $GITHUB_OUTPUT
-            echo "⚠️ **Remote environment is NOT available.** Skipping remote E2E tests." >> $GITHUB_STEP_SUMMARY
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "⚠️ **Remote environment is NOT available.** Skipping remote E2E tests." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Deploy E2E Stack (Remote)

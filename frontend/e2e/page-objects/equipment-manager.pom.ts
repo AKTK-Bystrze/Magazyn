@@ -83,11 +83,7 @@ export class EquipmentManagerPage {
 
     if (data.typeId) {
       await this.page.getByTestId(TEST_IDS.EQUIPMENT_FORM_TYPE_SELECT).click();
-      await this.page
-        .getByRole("option")
-        .filter({ hasText: new RegExp(data.typeId, "i") })
-        .first()
-        .click();
+      await this.page.getByRole("option").filter({ hasText: data.typeId }).first().click();
     }
 
     if (data.name) {
@@ -100,10 +96,7 @@ export class EquipmentManagerPage {
 
     if (data.status) {
       await this.page.getByTestId(TEST_IDS.EQUIPMENT_FORM_STATUS_SELECT).click();
-      await this.page
-        .getByRole("option", { name: new RegExp(data.status, "i") })
-        .first()
-        .click();
+      await this.page.getByRole("option", { name: data.status }).first().click();
     }
   }
 

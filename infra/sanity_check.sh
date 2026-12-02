@@ -22,6 +22,7 @@ if [ ! -f "${ROOT_DIR}/.env" ]; then
 fi
 
 set -a
+# shellcheck source=/dev/null
 source <(sed 's/\r$//' "${ROOT_DIR}/.env")
 set +a
 
@@ -51,9 +52,11 @@ else
 fi
 
 # Verify Caddy ingress endpoint if running
-curl -k -s -m 3 -o /dev/null "https://localhost:${CADDY_PORT}/" >/dev/null 2>&1 \
-  && ok "Verified Caddy reverse proxy ingress on port ${CADDY_PORT}" \
-  || warn "Caddy ingress not responding on port ${CADDY_PORT} (may not be deployed or running)"
+if curl -k -s -m 3 -o /dev/null "https://localhost:${CADDY_PORT}/" >/dev/null 2>&1; then
+  ok "Verified Caddy reverse proxy ingress on port ${CADDY_PORT}"
+else
+  warn "Caddy ingress not responding on port ${CADDY_PORT} (may not be deployed or running)"
+fi
 
 # 2. Authenticated Read Flow
 TEST_EMAIL="${SANITY_TEST_USER_EMAIL:-}"
@@ -103,14 +106,24 @@ ok "Successfully logged in and retrieved JWT access token"
 for ep in "equipment" "credits/history" "users/me"; do
   info "Querying ${ep}..."
   if [ "${EXEC_MODE}" = "direct" ]; then
-    curl -s -f -m 5 "${CURL_OPTS[@]}" \
+    if curl -s -f -m 5 "${CURL_OPTS[@]}" \
       -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-      -o /dev/null "${API_BASE}/${ep}" 2>/dev/null
+      -o /dev/null "${API_BASE}/${ep}" 2>/dev/null; then
+      ok "${ep} retrieved successfully"
+    else
+      fail "Failed to retrieve ${ep}"
+      exit 1
+    fi
   else
-    docker exec "${BACKEND_CONTAINER}" wget -q --spider \
+    if docker exec "${BACKEND_CONTAINER}" wget -q --spider \
       --header="Authorization: Bearer ${ACCESS_TOKEN}" \
-      "http://localhost:8080/${ep}" >/dev/null 2>&1
-  fi && ok "${ep} retrieved successfully" || { fail "Failed to retrieve ${ep}"; exit 1; }
+      "http://localhost:8080/${ep}" >/dev/null 2>&1; then
+      ok "${ep} retrieved successfully"
+    else
+      fail "Failed to retrieve ${ep}"
+      exit 1
+    fi
+  fi
 done
 
 # Logout session

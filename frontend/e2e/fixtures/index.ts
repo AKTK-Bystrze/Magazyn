@@ -67,7 +67,7 @@ async function ensureUserExists(
   nameSuffix: string
 ): Promise<{ id: string; email: string }> {
   const email = emailGetter(workerIndex);
-  console.log(`[SETUP] Checking if ${logPrefix} exists:`, email);
+  console.log("[SETUP] Checking if user exists:", logPrefix, email);
 
   const { data, error: listError } = await supabaseAdmin.auth.admin.listUsers({
     page: 1,
@@ -128,7 +128,7 @@ async function ensureUserExists(
         throw new Error(`Failed to create ${logPrefix.toLowerCase()}: ${error.message}`);
       }
     } else {
-      console.log(`[SETUP] ✅ ${logPrefix} created:`, data.user.id);
+      console.log("[SETUP] ✅ user created:", logPrefix, data.user.id);
       userId = data.user.id;
     }
   }

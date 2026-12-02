@@ -32,6 +32,7 @@ inputs:
   anon-key:
     description: Supabase anon key for health check
     required: false
+    # nosemgrep: generic.secrets.security.detected-jwt-token.detected-jwt-token
     default: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0'
 
 runs:
@@ -52,17 +53,20 @@ runs:
     - name: Link Remote Supabase
       if: inputs.mode == 'remote'
       shell: bash
-      run: |
-        echo "Linking to project: ${{ inputs.project-ref }}"
-        supabase link --project-ref "${{ inputs.project-ref }}"
       env:
         SUPABASE_ACCESS_TOKEN: ${{ inputs.access-token }}
+        INPUT_PROJECT_REF: ${{ inputs.project-ref }}
+      run: |
+        echo "Linking to project: ${INPUT_PROJECT_REF}"
+        supabase link --project-ref "${INPUT_PROJECT_REF}"
 
     - name: Verify Supabase Health
       if: inputs.mode == 'local'
       shell: bash
+      env:
+        INPUT_ANON_KEY: ${{ inputs.anon-key }}
       run: |
         echo "Verifying Supabase is healthy..."
         curl -sf http://127.0.0.1:54321/rest/v1/ \
-          -H "apikey: ${{ inputs.anon-key }}" || exit 1
+          -H "apikey: ${INPUT_ANON_KEY}" || exit 1
         echo "Supabase is healthy"

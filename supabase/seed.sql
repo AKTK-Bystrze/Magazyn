@@ -27,6 +27,7 @@ INSERT INTO auth.users (
   'authenticated',
   'authenticated',
   'user@example.com',
+  -- nosemgrep: generic.secrets.security.detected-bcrypt-hash.detected-bcrypt-hash
   '$2a$10$abcdefghijklmnopqrstuvwxyz123456789012345678901234567890',
   NOW(),
   NOW(),
@@ -76,6 +77,7 @@ INSERT INTO auth.users (
   'authenticated',
   'authenticated',
   'admin@example.com',
+  -- nosemgrep: generic.secrets.security.detected-bcrypt-hash.detected-bcrypt-hash
   '$2a$10$abcdefghijklmnopqrstuvwxyz123456789012345678901234567890',
   NOW(),
   NOW(),
@@ -125,6 +127,7 @@ INSERT INTO auth.users (
   'authenticated',
   'authenticated',
   'superadmin@example.com',
+  -- nosemgrep: generic.secrets.security.detected-bcrypt-hash.detected-bcrypt-hash
   '$2a$10$abcdefghijklmnopqrstuvwxyz123456789012345678901234567890',
   NOW(),
   NOW(),

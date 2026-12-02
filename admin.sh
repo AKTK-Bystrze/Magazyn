@@ -18,7 +18,8 @@ if [ "${ADMIN_ISOLATED:-false}" != "true" ] && [ -n "${TMPDIR:-/tmp}" ]; then
   chmod +x "${TMP_DIR}/admin.sh"
   export ADMIN_ISOLATED=true
   export ADMIN_TMP_DIR="${TMP_DIR}"
-  export ORIGINAL_SCRIPT_DIR="$(dirname "$(realpath "$0")")"
+  ORIGINAL_SCRIPT_DIR="$(dirname "$(realpath "$0")")"
+  export ORIGINAL_SCRIPT_DIR
   export MAGAZYN_ROOT_DIR="${ORIGINAL_SCRIPT_DIR}"
   exec "${TMP_DIR}/admin.sh" "$@"
 fi
@@ -127,6 +128,7 @@ pick_snapshot() {
 load_env() {
   if [ -f "${ROOT_DIR}/.env" ]; then
     set -a
+    # shellcheck source=/dev/null
     source <(sed 's/\r$//' "${ROOT_DIR}/.env")
     set +a
   else
@@ -156,16 +158,17 @@ cmd_status() {
   echo ""
 
   info "Recent Backups:"
+  # shellcheck disable=SC2012
   ls -lh "${ROOT_DIR}/infra/backups/daily"/public-rollback-*.sql.gz 2>/dev/null | tail -n 5 || echo "No backups found."
 }
 
 cmd_prune() {
-  local f="--filter until=48h" b_all=""
-  [[ "$*" =~ --all|--deep ]] && { f=""; b_all="-a"; }
+  local f_args=("--filter" "until=48h") b_args=()
+  [[ "$*" =~ --all|--deep ]] && { f_args=(); b_args=("-a"); }
 
   info "Pruning Docker images, build cache, stopped containers, and networks..."
-  docker image prune -a -f ${f} 2>/dev/null || docker image prune -f || true
-  docker builder prune ${b_all} -f ${f} 2>/dev/null || docker builder prune -f || true
+  docker image prune -a -f "${f_args[@]}" 2>/dev/null || docker image prune -f || true
+  docker builder prune "${b_args[@]}" -f "${f_args[@]}" 2>/dev/null || docker builder prune -f || true
   docker container prune -f || true
   docker network prune -f || true
 
@@ -200,6 +203,7 @@ cmd_deploy() {
   if [ -z "$target_ref" ]; then
     echo "Select deployment method:" >&2
     PS3="Select method [1-2]: "
+    # shellcheck disable=SC2034
     select method in "Deploy release tag" "Deploy commit ID"; do
       case "$REPLY" in
         1) target_ref=$(pick_tag); break ;;
@@ -226,7 +230,7 @@ cmd_deploy() {
   CURRENT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "")
   CURRENT_TAG=$(git describe --tags --exact-match 2>/dev/null || git describe --tags --abbrev=0 2>/dev/null || echo "")
 
-  if ([ "${target_ref}" = "${CURRENT_TAG}" ] || [ "${RESOLVED_COMMIT}" = "${CURRENT_COMMIT}" ]) && [ "$force" = false ]; then
+  if { [ "${target_ref}" = "${CURRENT_TAG}" ] || [ "${RESOLVED_COMMIT}" = "${CURRENT_COMMIT}" ]; } && [ "$force" = false ]; then
     echo ""
     warn "Repository is already at ${RESOLVED_COMMIT}${CURRENT_TAG:+ (tag: $CURRENT_TAG)}."
     read -p "Do you want to force redeploy? [y/N] " -n 1 -r
@@ -384,13 +388,13 @@ show_menu() {
         [ -n "$commit" ] && cmd_deploy "$commit"
         break
         ;;
-      3) cmd_rollback; break ;;
-      4) cmd_doctor; break ;;
-      5) cmd_sanity; break ;;
-      6) cmd_backup; break ;;
-      7) cmd_restore; break ;;
+      3) cmd_rollback "$@"; break ;;
+      4) cmd_doctor "$@"; break ;;
+      5) cmd_sanity "$@"; break ;;
+      6) cmd_backup "$@"; break ;;
+      7) cmd_restore "$@"; break ;;
       8) cmd_status; break ;;
-      9) cmd_prune; break ;;
+      9) cmd_prune "$@"; break ;;
       10|q|Q) exit 0 ;;
       *) echo "Invalid option" ;;
     esac
@@ -424,7 +428,7 @@ ACTION="${1:-}"
 case "${ACTION}" in
   help|-h|--help) show_help ;;
   menu) show_menu ;;
-  "") [ -t 0 ] && show_menu || show_help ;;
+  "") if [ -t 0 ]; then show_menu; else show_help; fi ;;
   *)
     if declare -f "cmd_${ACTION}" >/dev/null; then
       shift; "cmd_${ACTION}" "$@"
