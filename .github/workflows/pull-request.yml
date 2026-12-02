@@ -204,3 +204,52 @@ jobs:
       - name: ShellCheck
         run: |
           find . -name '*.sh' -not -path '*/node_modules/*' -print0 | xargs -0 -r shellcheck
+
+  security-scan:
+    name: Security Scan (Secrets, SCA, Go Vulns)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks (Secrets)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Trivy (Dependencies & Misconfigs)
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'HIGH,CRITICAL'
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Setup Go Toolchain
+        uses: ./.github/actions/setup-toolchain
+        with:
+          go-mod-path: 'backend/go.mod'
+          go-sum-path: 'backend/go.sum'
+
+      - name: Go Vulnerability Check (govulncheck)
+        working-directory: ./backend
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  sast-semgrep:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event_name == 'pull_request'
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run Semgrep
+        run: semgrep scan --config p/default --config p/golang --config p/typescript --config p/react --error --quiet
