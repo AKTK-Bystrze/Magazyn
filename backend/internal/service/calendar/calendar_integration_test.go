@@ -5,14 +5,15 @@ package calendar_test
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"testing"
+	"time"
+
 	"magazyn/backend/internal/config"
 	"magazyn/backend/internal/constants"
 	"magazyn/backend/internal/repository/supabase"
 	"magazyn/backend/internal/service/calendar"
 	"magazyn/backend/internal/types"
-	"os"
-	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -32,7 +33,7 @@ type calendarTestFixture struct {
 }
 
 func setupCalendarTestFixture(t *testing.T) *calendarTestFixture {
-	_ = os.Setenv("ENV_FILE_PATH", "../../../../.env")
+	t.Setenv("ENV_FILE_PATH", "../../../../.env")
 	_, err := config.LoadConfig()
 	require.NoError(t, err)
 	supabaseURL := os.Getenv("PUBLIC_SUPABASE_URL")
@@ -96,7 +97,9 @@ func (f *calendarTestFixture) createTestEquipment(internalID string) string {
 	require.NotEmpty(f.t, created)
 	eqID := created[0].ID
 	f.cleanup = append(f.cleanup, func() {
-		f.client.From("equipment").Delete("", "").Eq("id", eqID).Execute()
+		if _, _, delErr := f.client.From("equipment").Delete("", "").Eq("id", eqID).Execute(); delErr != nil {
+			f.t.Logf("cleanup failed for equipment %s: %v", eqID, delErr)
+		}
 	})
 	return eqID
 }
@@ -120,7 +123,9 @@ func (f *calendarTestFixture) createReservation(equipmentID string, startDays, e
 	require.NotEmpty(f.t, created)
 	resID := created[0].ID
 	f.cleanup = append(f.cleanup, func() {
-		f.client.From("reservations").Delete("", "").Eq("id", resID).Execute()
+		if _, _, delErr := f.client.From("reservations").Delete("", "").Eq("id", resID).Execute(); delErr != nil {
+			f.t.Logf("cleanup failed for reservation %s: %v", resID, delErr)
+		}
 	})
 }
 func (f *calendarTestFixture) teardown() {

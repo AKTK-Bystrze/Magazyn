@@ -12,7 +12,10 @@ import { E2E_CONFIG } from "../constants";
 async function ensureEquipmentTypesExist(
   supabaseAdmin: SupabaseClient
 ): Promise<{ kayakId: string; paddleId: string }> {
-  const defaultTypes = [E2E_CONFIG.EQUIPMENT_TYPES.KAYAK, E2E_CONFIG.EQUIPMENT_TYPES.PADDLE];
+  const defaultTypes: Array<{ name: string; credit_cost_per_day: number }> = [
+    E2E_CONFIG.EQUIPMENT_TYPES.KAYAK,
+    E2E_CONFIG.EQUIPMENT_TYPES.PADDLE,
+  ];
 
   for (const type of defaultTypes) {
     const { error } = await supabaseAdmin

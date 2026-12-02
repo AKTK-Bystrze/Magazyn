@@ -5,14 +5,15 @@ package equipment_test
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"testing"
+	"time"
+
 	"magazyn/backend/internal/config"
 	"magazyn/backend/internal/constants"
 	"magazyn/backend/internal/repository/supabase"
 	"magazyn/backend/internal/service/equipment"
 	"magazyn/backend/internal/types"
-	"os"
-	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -30,7 +31,7 @@ type equipmentTestFixture struct {
 }
 
 func setupEquipmentTestFixture(t *testing.T) *equipmentTestFixture {
-	_ = os.Setenv("ENV_FILE_PATH", "../../../../.env")
+	t.Setenv("ENV_FILE_PATH", "../../../../.env")
 	_, err := config.LoadConfig()
 	require.NoError(t, err)
 	supabaseURL := os.Getenv("PUBLIC_SUPABASE_URL")
@@ -95,9 +96,19 @@ func (f *equipmentTestFixture) createTestEquipment() {
 	f.equipmentID = created[0].ID
 
 	f.cleanup = append(f.cleanup, func() {
-		f.client.From("maintenance_logs").Delete("", "").Eq("equipment_id", f.equipmentID).Execute()
-		f.client.From("equipment").Delete("", "").Eq("id", f.equipmentID).Execute()
+		f.deleteByEq("maintenance_logs", "equipment_id", f.equipmentID)
+		f.deleteByEq("equipment", "id", f.equipmentID)
 	})
+}
+func (f *equipmentTestFixture) deleteByEq(table, col, val string) {
+	if _, _, err := f.client.From(table).Delete("", "").Eq(col, val).Execute(); err != nil {
+		f.t.Logf("cleanup failed for %s (%s=%s): %v", table, col, val, err)
+	}
+}
+func (f *equipmentTestFixture) cleanupReservation(resID string) {
+	f.deleteByEq("reservation_history", "reservation_id", resID)
+	f.deleteByEq("credit_history", "reservation_id", resID)
+	f.deleteByEq("reservations", "id", resID)
 }
 func (f *equipmentTestFixture) teardown() {
 	for i := len(f.cleanup) - 1; i >= 0; i-- {
@@ -123,9 +134,7 @@ func (f *equipmentTestFixture) addToFavorites(equipmentID string) {
 	reservationID := created[0].ID
 
 	f.cleanup = append(f.cleanup, func() {
-		f.client.From("reservation_history").Delete("", "").Eq("reservation_id", reservationID).Execute()
-		f.client.From("credit_history").Delete("", "").Eq("reservation_id", reservationID).Execute()
-		f.client.From("reservations").Delete("", "").Eq("id", reservationID).Execute()
+		f.cleanupReservation(reservationID)
 	})
 }
 func (f *equipmentTestFixture) createReservation(equipmentID string, startDays, endDays int) string {
@@ -147,9 +156,7 @@ func (f *equipmentTestFixture) createReservation(equipmentID string, startDays, 
 	require.NotEmpty(f.t, created)
 	resID := created[0].ID
 	f.cleanup = append(f.cleanup, func() {
-		f.client.From("reservation_history").Delete("", "").Eq("reservation_id", resID).Execute()
-		f.client.From("credit_history").Delete("", "").Eq("reservation_id", resID).Execute()
-		f.client.From("reservations").Delete("", "").Eq("id", resID).Execute()
+		f.cleanupReservation(resID)
 	})
 	return resID
 }
@@ -215,4 +222,30 @@ func TestCheckAvailability_FreeDates_ReturnsAvailable(t *testing.T) {
 	assert.NotNil(t, resp)
 	assert.True(t, resp.IsAvailable, "Equipment should be available (no overlapping reservations)")
 	t.Logf("✓ Availability check correctly identifies free dates")
+}
+
+func TestEquipmentCreate_DuplicateInternalID_ReturnsConflict(t *testing.T) {
+	fixture := setupEquipmentTestFixture(t)
+	defer fixture.teardown()
+	ctx := context.Background()
+
+	internalID := "INT-DUP-" + time.Now().Format("150405.000000")
+	name := "Integration Duplicate Test " + internalID
+	cmd := types.CreateEquipmentCommand{
+		InternalID: internalID,
+		TypeID:     fixture.typeID,
+		Name:       &name,
+	}
+
+	created, err := fixture.svc.Create(ctx, cmd, fixture.testUserID)
+	require.NoError(t, err)
+	require.NotNil(t, created)
+	fixture.cleanup = append(fixture.cleanup, func() {
+		fixture.deleteByEq("equipment", "id", created.ID)
+	})
+
+	dup, err := fixture.svc.Create(ctx, cmd, fixture.testUserID)
+	assert.Nil(t, dup)
+	require.Error(t, err)
+	assert.IsType(t, &types.ConflictError{}, err)
 }

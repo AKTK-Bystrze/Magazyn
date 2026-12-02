@@ -67,3 +67,7 @@ frontend/coverage/
 # SSL Certificates (Cloudflare Origin)
 infra/certs/*
 !infra/certs/.gitkeep
+
+# Python
+__pycache__/
+*.pyc

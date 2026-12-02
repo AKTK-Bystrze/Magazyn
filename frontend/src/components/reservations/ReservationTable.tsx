@@ -1,4 +1,3 @@
-import * as React from "react";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Calendar } from "lucide-react";

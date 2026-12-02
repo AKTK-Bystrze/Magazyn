@@ -71,7 +71,7 @@ export function MaintenanceLogSection({
   }, []);
 
   const handleSubmit = React.useCallback(
-    async (e: React.FormEvent) => {
+    async (e: React.SubmitEvent<HTMLFormElement>) => {
       e.preventDefault();
       try {
         await onAddLog({ notes: notes.trim() || undefined });

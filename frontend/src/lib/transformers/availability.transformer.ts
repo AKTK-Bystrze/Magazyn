@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { EquipmentAvailability } from "@/types";
 import { equipmentAvailabilityDTOSchema } from "@/lib/validators/availability.validator";
 import { defaultLogger as logger } from "@/lib/utils/logger";
@@ -15,7 +16,7 @@ export function transformEquipmentAvailabilityDTO(dto: unknown): EquipmentAvaila
 
   if (!validated.success) {
     logger.error("Equipment availability DTO validation failed", {
-      errors: validated.error.format(),
+      errors: z.treeifyError(validated.error),
       receivedData: dto,
     });
     throw new Error("Invalid availability data received from API");

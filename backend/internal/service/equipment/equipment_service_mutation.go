@@ -13,7 +13,10 @@ func (s *EquipmentService) Create(ctx context.Context, cmd types.CreateEquipment
 	if err != nil {
 		return nil, types.NewNotFoundError("Equipment Type", cmd.TypeID)
 	}
-	exists, _ := s.repo.GetInternalIDCheck(ctx, cmd.TypeID, cmd.InternalID)
+	exists, err := s.repo.GetInternalIDCheck(ctx, cmd.TypeID, cmd.InternalID)
+	if err != nil {
+		return nil, err
+	}
 	if exists {
 		return nil, types.NewConflictError("Internal ID exists", nil)
 	}
@@ -73,7 +76,10 @@ func (s *EquipmentService) Update(ctx context.Context, id string, cmd types.Upda
 			logger.Errorf(ctx, "Failed to create status change log: %v", logErr)
 		}
 	}
-	typ, _ := s.repo.GetTypeByID(ctx, updated.TypeID)
+	typ, typeErr := s.repo.GetTypeByID(ctx, updated.TypeID)
+	if typeErr != nil {
+		logger.Warnf(ctx, "Failed to load equipment type %s after update: %v", updated.TypeID, typeErr)
+	}
 	typeName := ""
 	cost := int32(0)
 	if typ != nil {

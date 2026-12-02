@@ -10,12 +10,7 @@ interface EquipmentGridProps {
   viewMode?: "grid" | "list";
 }
 
-export function EquipmentGrid({
-  items,
-  isLoading,
-  error,
-  viewMode = "grid",
-}: EquipmentGridProps) {
+export function EquipmentGrid({ items, isLoading, error, viewMode = "grid" }: EquipmentGridProps) {
   if (isLoading) {
     return (
       <div

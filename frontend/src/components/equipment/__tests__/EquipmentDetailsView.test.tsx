@@ -1,4 +1,3 @@
-import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { EquipmentDetailsView } from "../EquipmentDetailsView";
@@ -14,7 +13,7 @@ describe("EquipmentDetailsView", () => {
     name: "Kajak Górski Rapid",
     description: "Wytrzymały kajak górski",
     status: "ok" as const,
-    isArchived: false,
+    imagePath: null,
     createdAt: "2026-01-01",
     updatedAt: null,
     type: {
@@ -78,9 +77,7 @@ describe("EquipmentDetailsView", () => {
         name: "Kajak Górski Rapid",
         description: "Wytrzymały kajak górski",
         status: "ok",
-        isArchived: false,
-        createdAt: "2026-01-01",
-        updatedAt: null,
+        imagePath: null,
         type: {
           id: "typ-1",
           name: "Kajaki",
@@ -133,9 +130,7 @@ describe("EquipmentDetailsView", () => {
         name: "Kajak Górski Rapid",
         description: "Wytrzymały kajak górski",
         status: "ok",
-        isArchived: false,
-        createdAt: "2026-01-01",
-        updatedAt: null,
+        imagePath: null,
         type: {
           id: "typ-1",
           name: "Kajaki",
@@ -181,9 +176,7 @@ describe("EquipmentDetailsView", () => {
         name: "Kajak Górski Rapid",
         description: "Wytrzymały kajak górski",
         status: "ok",
-        isArchived: false,
-        createdAt: "2026-01-01",
-        updatedAt: null,
+        imagePath: null,
         type: {
           id: "typ-1",
           name: "Kajaki",

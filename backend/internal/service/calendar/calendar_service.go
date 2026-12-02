@@ -64,8 +64,16 @@ func (s *CalendarService) GetCalendarAvailability(ctx context.Context, query typ
 		if _, exists := reservationLookup[res.EquipmentID]; !exists {
 			reservationLookup[res.EquipmentID] = make(map[string]*types.PublicReservationsSelect)
 		}
-		resStart, _ := time.Parse(constants.DateFormatISO, res.StartDate)
-		resEnd, _ := time.Parse(constants.DateFormatISO, res.EndDate)
+		resStart, err := time.Parse(constants.DateFormatISO, res.StartDate)
+		if err != nil {
+			logger.Warnf(ctx, "Skipping reservation %s with invalid start_date %q: %v", res.ID, res.StartDate, err)
+			continue
+		}
+		resEnd, err := time.Parse(constants.DateFormatISO, res.EndDate)
+		if err != nil {
+			logger.Warnf(ctx, "Skipping reservation %s with invalid end_date %q: %v", res.ID, res.EndDate, err)
+			continue
+		}
 		for d := resStart; !d.After(resEnd); d = d.AddDate(0, 0, 1) {
 			dateStr := d.Format(constants.DateFormatISO)
 			if !d.Before(start) && !d.After(end) {

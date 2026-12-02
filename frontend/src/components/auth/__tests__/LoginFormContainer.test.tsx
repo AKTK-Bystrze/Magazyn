@@ -1,4 +1,3 @@
-import * as React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { LoginFormContainer } from "../LoginFormContainer";
@@ -12,7 +11,7 @@ describe("LoginFormContainer", () => {
   });
 
   afterEach(() => {
-    window.location = originalLocation;
+    window.location = originalLocation as unknown as string & Location;
   });
 
   it("renders standard login form when idle without tokens in url", () => {
@@ -31,7 +30,7 @@ describe("LoginFormContainer", () => {
       pathname: "/login",
       search: "?error=otp_expired",
       hash: "",
-    } as unknown as Location;
+    } as unknown as string & Location;
 
     const replaceStateSpy = vi.spyOn(window.history, "replaceState");
 
@@ -49,7 +48,7 @@ describe("LoginFormContainer", () => {
       pathname: "/login",
       search: "",
       hash: "#error=access_denied&error_code=otp_expired",
-    } as unknown as Location;
+    } as unknown as string & Location;
 
     render(<LoginFormContainer />);
 
@@ -64,7 +63,7 @@ describe("LoginFormContainer", () => {
       pathname: "/login",
       search: "?error=missing_session",
       hash: "",
-    } as unknown as Location;
+    } as unknown as string & Location;
 
     render(<LoginFormContainer />);
 
@@ -79,7 +78,7 @@ describe("LoginFormContainer", () => {
       pathname: "/login",
       search: "?error=otp_expired",
       hash: "",
-    } as unknown as Location;
+    } as unknown as string & Location;
 
     render(<LoginFormContainer />);
 

@@ -193,13 +193,11 @@ func (r *creditRequestRepository) GetLeaderboard(ctx context.Context) ([]types.U
 	if jsonStr == "" || jsonStr == "null" {
 		return []types.UserCreditLeaderboardItem{}, nil
 	}
-	var rawResponse interface{}
-	if err := json.Unmarshal([]byte(jsonStr), &rawResponse); err == nil {
-		if mapResp, ok := rawResponse.(map[string]interface{}); ok {
-			if msg, ok := mapResp["message"]; ok {
-				return nil, types.NewInternalError(fmt.Sprintf("RPC Error: %v", msg), nil)
-			}
-		}
+	var rpcErr struct {
+		Message string `json:"message"`
+	}
+	if err := json.Unmarshal([]byte(jsonStr), &rpcErr); err == nil && rpcErr.Message != "" {
+		return nil, types.NewInternalError(fmt.Sprintf("RPC Error: %s", rpcErr.Message), nil)
 	}
 	var result []types.UserCreditLeaderboardItem
 	if err := json.Unmarshal([]byte(jsonStr), &result); err != nil {

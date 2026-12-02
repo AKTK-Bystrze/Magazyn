@@ -30,6 +30,7 @@ if [ ! -f "${ROOT_DIR}/.env" ]; then
 else
   ok ".env file found"
   set -a
+  # shellcheck source=/dev/null
   source <(sed 's/\r$//' "${ROOT_DIR}/.env")
   set +a
 
@@ -71,8 +72,19 @@ fi
 # 4. Database Connection Check
 info "Checking PostgreSQL database connectivity..."
 if [ -n "${DB_CONNECTION_STRING:-}" ]; then
-  DB_HOST=$(echo "${DB_CONNECTION_STRING}" | sed 's|.*@\([^:/]*\).*|\1|')
-  DB_PORT=$(echo "${DB_CONNECTION_STRING}" | sed 's|.*:\([0-9]*\)/.*|\1|')
+  DB_HOST_PORT="${DB_CONNECTION_STRING##*@}"
+  DB_HOST_PORT="${DB_HOST_PORT%%[/?]*}"
+  if [[ "${DB_HOST_PORT}" =~ ^\[([^\]]+)\](:([0-9]+))?$ ]]; then
+    DB_HOST="${BASH_REMATCH[1]}"
+    DB_PORT="${BASH_REMATCH[3]:-5432}"
+  else
+    DB_HOST="${DB_HOST_PORT%%:*}"
+    if [[ "${DB_HOST_PORT}" == *:* ]]; then
+      DB_PORT="${DB_HOST_PORT##*:}"
+    else
+      DB_PORT="5432"
+    fi
+  fi
   if nc -z -w3 "${DB_HOST}" "${DB_PORT}" 2>/dev/null; then
     ok "Database port reachable at ${DB_HOST}:${DB_PORT}"
   else

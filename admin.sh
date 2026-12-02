@@ -18,7 +18,8 @@ if [ "${ADMIN_ISOLATED:-false}" != "true" ] && [ -n "${TMPDIR:-/tmp}" ]; then
   chmod +x "${TMP_DIR}/admin.sh"
   export ADMIN_ISOLATED=true
   export ADMIN_TMP_DIR="${TMP_DIR}"
-  export ORIGINAL_SCRIPT_DIR="$(dirname "$(realpath "$0")")"
+  ORIGINAL_SCRIPT_DIR="$(dirname "$(realpath "$0")")"
+  export ORIGINAL_SCRIPT_DIR
   export MAGAZYN_ROOT_DIR="${ORIGINAL_SCRIPT_DIR}"
   exec "${TMP_DIR}/admin.sh" "$@"
 fi
@@ -127,6 +128,7 @@ pick_snapshot() {
 load_env() {
   if [ -f "${ROOT_DIR}/.env" ]; then
     set -a
+    # shellcheck source=/dev/null
     source <(sed 's/\r$//' "${ROOT_DIR}/.env")
     set +a
   else
@@ -156,16 +158,23 @@ cmd_status() {
   echo ""
 
   info "Recent Backups:"
-  ls -lh "${ROOT_DIR}/infra/backups/daily"/public-rollback-*.sql.gz 2>/dev/null | tail -n 5 || echo "No backups found."
+  local backups=("${ROOT_DIR}/infra/backups/daily"/public-rollback-*.sql.gz)
+  if [ -e "${backups[0]}" ]; then
+    local count=${#backups[@]}
+    local start=$(( count > 5 ? count - 5 : 0 ))
+    ls -lh -- "${backups[@]:start}"
+  else
+    echo "No backups found."
+  fi
 }
 
 cmd_prune() {
-  local f="--filter until=48h" b_all=""
-  [[ "$*" =~ --all|--deep ]] && { f=""; b_all="-a"; }
+  local f_args=("--filter" "until=48h") b_args=()
+  [[ "$*" =~ --all|--deep ]] && { f_args=(); b_args=("-a"); }
 
   info "Pruning Docker images, build cache, stopped containers, and networks..."
-  docker image prune -a -f ${f} 2>/dev/null || docker image prune -f || true
-  docker builder prune ${b_all} -f ${f} 2>/dev/null || docker builder prune -f || true
+  docker image prune -a -f "${f_args[@]}" 2>/dev/null || docker image prune -f || true
+  docker builder prune "${b_args[@]}" -f "${f_args[@]}" 2>/dev/null || docker builder prune -f || true
   docker container prune -f || true
   docker network prune -f || true
 
@@ -173,21 +182,6 @@ cmd_prune() {
   find /tmp -maxdepth 1 -name "magazyn-admin-*" -mtime +1 -not -path "${ADMIN_TMP_DIR:-}" -exec rm -rf {} + 2>/dev/null || true
 
   ok "Prune complete."
-}
-
-cmd_pick_tag() { pick_tag; }
-cmd_pick_commit() { pick_commit; }
-
-cmd_deploy_tag() {
-  local tag
-  tag=$(pick_tag)
-  [ -n "$tag" ] && cmd_deploy "$tag" "$@"
-}
-
-cmd_deploy_commit() {
-  local commit
-  commit=$(pick_commit)
-  [ -n "$commit" ] && cmd_deploy "$commit" "$@"
 }
 
 cmd_deploy() {
@@ -201,9 +195,9 @@ cmd_deploy() {
     echo "Select deployment method:" >&2
     PS3="Select method [1-2]: "
     select method in "Deploy release tag" "Deploy commit ID"; do
-      case "$REPLY" in
-        1) target_ref=$(pick_tag); break ;;
-        2) target_ref=$(pick_commit); break ;;
+      case "$method" in
+        "Deploy release tag") target_ref=$(pick_tag); break ;;
+        "Deploy commit ID") target_ref=$(pick_commit); break ;;
         *) echo "Invalid option" ;;
       esac
     done
@@ -226,7 +220,7 @@ cmd_deploy() {
   CURRENT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "")
   CURRENT_TAG=$(git describe --tags --exact-match 2>/dev/null || git describe --tags --abbrev=0 2>/dev/null || echo "")
 
-  if ([ "${target_ref}" = "${CURRENT_TAG}" ] || [ "${RESOLVED_COMMIT}" = "${CURRENT_COMMIT}" ]) && [ "$force" = false ]; then
+  if { [ "${target_ref}" = "${CURRENT_TAG}" ] || [ "${RESOLVED_COMMIT}" = "${CURRENT_COMMIT}" ]; } && [ "$force" = false ]; then
     echo ""
     warn "Repository is already at ${RESOLVED_COMMIT}${CURRENT_TAG:+ (tag: $CURRENT_TAG)}."
     read -p "Do you want to force redeploy? [y/N] " -n 1 -r
@@ -270,7 +264,7 @@ cmd_deploy() {
     -v "${ROOT_DIR}:/app" \
     -w /app \
     node:22-alpine \
-    npx --yes supabase db push --yes --db-url "${DB_CONNECTION_STRING}"; then
+    npx --yes supabase@2.116.0 db push --yes --db-url "${DB_CONNECTION_STRING}"; then
     fail "Database migration failed!"
     echo "Your previous containers are still running. If DB requires restoration, run:"
     echo "  ./admin.sh rollback ${CURRENT_COMMIT}"
@@ -371,28 +365,33 @@ show_menu() {
                 "View system status" \
                 "Prune unused Docker images" \
                 "Exit"; do
-    case "$REPLY" in
-      1)
+    case "$opt" in
+      "Deploy release tag")
         local tag
         tag=$(pick_tag)
         [ -n "$tag" ] && cmd_deploy "$tag"
         break
         ;;
-      2)
+      "Deploy commit ID")
         local commit
         commit=$(pick_commit)
         [ -n "$commit" ] && cmd_deploy "$commit"
         break
         ;;
-      3) cmd_rollback; break ;;
-      4) cmd_doctor; break ;;
-      5) cmd_sanity; break ;;
-      6) cmd_backup; break ;;
-      7) cmd_restore; break ;;
-      8) cmd_status; break ;;
-      9) cmd_prune; break ;;
-      10|q|Q) exit 0 ;;
-      *) echo "Invalid option" ;;
+      "Rollback release") cmd_rollback; break ;;
+      "Run system diagnostics (doctor)") cmd_doctor; break ;;
+      "Run sanity check") cmd_sanity; break ;;
+      "Create database backup snapshot") cmd_backup; break ;;
+      "Restore database from snapshot") cmd_restore; break ;;
+      "View system status") cmd_status; break ;;
+      "Prune unused Docker images") cmd_prune; break ;;
+      "Exit") exit 0 ;;
+      *)
+        if [[ "$REPLY" =~ ^[qQ]$ ]]; then
+          exit 0
+        fi
+        echo "Invalid option"
+        ;;
     esac
   done
 }
@@ -424,14 +423,18 @@ ACTION="${1:-}"
 case "${ACTION}" in
   help|-h|--help) show_help ;;
   menu) show_menu ;;
-  "") [ -t 0 ] && show_menu || show_help ;;
+  "") if [ -t 0 ]; then show_menu; else show_help; fi ;;
+  deploy)   shift; cmd_deploy "$@" ;;
+  rollback) shift; cmd_rollback "$@" ;;
+  doctor)   shift; cmd_doctor "$@" ;;
+  sanity)   shift; cmd_sanity "$@" ;;
+  backup)   shift; cmd_backup "$@" ;;
+  restore)  shift; cmd_restore "$@" ;;
+  status)   cmd_status ;;
+  prune)    shift; cmd_prune "$@" ;;
   *)
-    if declare -f "cmd_${ACTION}" >/dev/null; then
-      shift; "cmd_${ACTION}" "$@"
-    else
-      fail "Unknown command: ${ACTION}"
-      show_help
-      exit 1
-    fi
+    fail "Unknown command: ${ACTION}"
+    show_help
+    exit 1
     ;;
 esac

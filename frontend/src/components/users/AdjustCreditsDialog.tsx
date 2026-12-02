@@ -113,17 +113,12 @@ export function AdjustCreditsDialog({
             </div>
             <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Obecne saldo:</span>
-              <span
-                className="font-semibold text-foreground"
-                data-testid="current-credit-balance"
-              >
+              <span className="font-semibold text-foreground" data-testid="current-credit-balance">
                 {targetUser.creditBalance} godzinek
               </span>
             </div>
             <div className="flex justify-between items-center border-t border-border/50 pt-1.5 text-xs">
-              <span className="text-muted-foreground">
-                Prognoza po dodaniu (+{amount}):
-              </span>
+              <span className="text-muted-foreground">Prognoza po dodaniu (+{amount}):</span>
               <span
                 className="font-bold text-green-600 dark:text-green-400"
                 data-testid="projected-credit-balance"

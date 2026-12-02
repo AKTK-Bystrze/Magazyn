@@ -111,7 +111,9 @@ export class AdminUsersPage {
    * Works across desktop and mobile viewports by selecting the visible element.
    */
   getUserCreditBalanceLocator(email: string): Locator {
-    return this.page.locator(`[data-testid="${TEST_IDS.adminUserRowCreditBalance(email)}"]:visible`);
+    return this.page.locator(
+      `[data-testid="${TEST_IDS.adminUserRowCreditBalance(email)}"]:visible`
+    );
   }
 
   /**

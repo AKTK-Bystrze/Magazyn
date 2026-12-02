@@ -79,7 +79,10 @@ func (s *reservationService) Create(ctx context.Context, cmd types.CreateReserva
 
 func (s *reservationService) sendReservationConfirmationAsync(ctx context.Context, targetUserID string, succeeded []types.ReservationListItem, totalCost int32, newBalance int32) {
 	bgCtx := context.WithoutCancel(ctx)
-	profile, _ := s.userRepo.GetByID(bgCtx, targetUserID)
+	profile, err := s.userRepo.GetByID(bgCtx, targetUserID)
+	if err != nil {
+		logger.Warnf(bgCtx, "Failed to fetch user profile %s for reservation confirmation: %v", targetUserID, err)
+	}
 	emailAddr := ""
 	if profile != nil {
 		emailAddr = profile.Email
@@ -90,5 +93,7 @@ func (s *reservationService) sendReservationConfirmationAsync(ctx context.Contex
 		"cost":    totalCost,
 		"balance": newBalance,
 	}
-	_ = s.emailService.SendReservationConfirmation(bgCtx, emailAddr, details)
+	if err := s.emailService.SendReservationConfirmation(bgCtx, emailAddr, details); err != nil {
+		logger.Warnf(bgCtx, "Failed to send reservation confirmation email for user %s: %v", targetUserID, err)
+	}
 }

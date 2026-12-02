@@ -48,7 +48,7 @@ func TestCreateAtomic_InsufficientCredits_RollsBack(t *testing.T) {
 	assert.NotNil(t, resp2)
 	t.Logf("✓ Atomicity verified: rollback on insufficient credits")
 	fixture.cleanup = append(fixture.cleanup, func() {
-		fixture.client.From("reservations").Delete("", "").Eq("id", resp2.Reservations[0].ID).Execute()
+		fixture.cleanupByID("reservations", resp2.Reservations[0].ID)
 	})
 }
 

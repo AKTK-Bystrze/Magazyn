@@ -69,6 +69,7 @@ export const EQUIPMENT_MANAGER_UI_STRINGS = {
   CANCEL_BUTTON: CORE_UI_STRINGS.CANCEL,
   SAVE_BUTTON: "Zapisz Zmiany",
   CREATE_BUTTON: "Utwórz Sprzęt",
+  SAVING: "Zapisywanie...",
 
   FORM_INTERNAL_ID: "ID Wewnętrzne",
   FORM_INTERNAL_ID_PLACEHOLDER: "np. CAM-001",

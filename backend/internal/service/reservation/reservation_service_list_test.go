@@ -100,8 +100,8 @@ func TestList_DatabaseErrors(t *testing.T) {
 			name:  "EnumError_ReturnsValidationError",
 			dbErr: errors.New("(22P02) invalid input value for enum reservation_status: \"FOOBAR\""),
 			errCheck: func(t *testing.T, err error) {
-				valErr, ok := err.(*types.ValidationError)
-				assert.True(t, ok, "Expected *types.ValidationError but got %T", err)
+				var valErr *types.ValidationError
+				require.True(t, errors.As(err, &valErr), "Expected *types.ValidationError but got %T", err)
 				assert.Equal(t, "VALIDATION_ERROR", valErr.Code)
 			},
 		},
@@ -109,8 +109,8 @@ func TestList_DatabaseErrors(t *testing.T) {
 			name:  "InternalError_ReturnsInternalError",
 			dbErr: errors.New("connection refused"),
 			errCheck: func(t *testing.T, err error) {
-				intErr, ok := err.(*types.InternalError)
-				assert.True(t, ok, "Expected *types.InternalError but got %T", err)
+				var intErr *types.InternalError
+				require.True(t, errors.As(err, &intErr), "Expected *types.InternalError but got %T", err)
 				assert.Equal(t, "INTERNAL_ERROR", intErr.Code)
 			},
 		},

@@ -1,4 +1,3 @@
-import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { CartAvailabilityAlerts } from "../CartAvailabilityAlerts";
@@ -62,7 +61,6 @@ describe("CartAvailabilityAlerts", () => {
         submissionError={null}
         availabilityResult={conflictResult}
         equipmentBrowsePath="/equipment"
-        isAdmin={true}
       />
     );
 

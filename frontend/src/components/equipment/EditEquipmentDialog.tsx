@@ -98,7 +98,7 @@ export function EditEquipmentDialog({
   }, [formData]);
 
   const handleSubmit = React.useCallback(
-    async (e?: React.FormEvent | React.MouseEvent) => {
+    async (e?: React.SubmitEvent<HTMLFormElement> | React.MouseEvent) => {
       if (e) e.preventDefault();
 
       if (!equipment) return;

@@ -97,7 +97,10 @@ func (s *EquipmentService) GetByID(ctx context.Context, id string) (*types.Equip
 	if err != nil {
 		return nil, types.NewNotFoundError("Equipment", id)
 	}
-	typ, _ := s.repo.GetTypeByID(ctx, eq.TypeID)
+	typ, typeErr := s.repo.GetTypeByID(ctx, eq.TypeID)
+	if typeErr != nil {
+		logger.Warnf(ctx, "Failed to fetch equipment type %s: %v", eq.TypeID, typeErr)
+	}
 	typeName := ""
 	cost := int32(0)
 	if typ != nil {

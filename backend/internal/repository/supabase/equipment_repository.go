@@ -61,16 +61,23 @@ func (r *equipmentRepository) GetTypeByID(ctx context.Context, typeID string) (*
 }
 
 func (r *equipmentRepository) GetInternalIDCheck(ctx context.Context, typeID string, internalID string) (bool, error) {
-	data, _, err := r.client.From(constants.TableEquipment).
+	client := getClientWithAuth(ctx, r.client, r.supabaseURL, r.supabaseKey)
+	data, _, err := client.From(constants.TableEquipment).
 		Select("id", "exact", false).
 		Eq("type_id", typeID).
 		Eq("internal_id", internalID).
-		Single().
+		Limit(1, "").
 		Execute()
 	if err != nil {
-		return false, nil
+		return false, err
 	}
-	return len(data) > 2, nil
+	var rows []struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(data, &rows); err != nil {
+		return false, err
+	}
+	return len(rows) > 0, nil
 }
 
 func (r *equipmentRepository) Create(ctx context.Context, equipment types.PublicEquipmentInsert) (*types.PublicEquipmentSelect, error) {

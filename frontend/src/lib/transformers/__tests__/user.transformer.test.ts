@@ -44,7 +44,10 @@ describe("transformCreateUserCommand", () => {
 describe("transformUpdateUserCommand", () => {
   it.each([
     [{ email: "updated@example.com" }, { email: "updated@example.com" }],
-    [{ email: "updated@example.com", role: "admin" }, { email: "updated@example.com", role: "admin" }],
+    [
+      { email: "updated@example.com", role: "admin" },
+      { email: "updated@example.com", role: "admin" },
+    ],
     [{}, {}],
   ])("transforms update command %j", (command, expected) => {
     expect(transformUpdateUserCommand(command as UpdateUserCommand)).toEqual(expected);

@@ -28,7 +28,7 @@ on:
         description: 'Validate PR Title'
         required: false
         type: boolean
-        default: true
+        default: false
       run_lint_backend:
         description: 'Lint Backend'
         required: false
@@ -54,6 +54,21 @@ on:
         required: false
         type: boolean
         default: true
+      run_lint_infra:
+        description: 'Lint Infra & Scripts'
+        required: false
+        type: boolean
+        default: true
+      run_security_scan:
+        description: 'Security Scan (Trivy & govulncheck)'
+        required: false
+        type: boolean
+        default: true
+      run_sast_semgrep:
+        description: 'SAST (Semgrep)'
+        required: false
+        type: boolean
+        default: true
   pull_request:
     branches: [ main ]
 
@@ -70,7 +85,7 @@ jobs:
     permissions:
       pull-requests: read
     steps:
-      - uses: amannn/action-semantic-pull-request@v6
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -94,14 +109,14 @@ jobs:
     timeout-minutes: 2
     if: github.event_name == 'pull_request' || inputs.run_lint_backend
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup Toolchain
         uses: ./.github/actions/setup-toolchain
         with:
           go-mod-path: 'backend/go.mod'
           go-sum-path: 'backend/go.sum'
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
         with:
           version: v2.14.0
           working-directory: backend
@@ -113,7 +128,7 @@ jobs:
     timeout-minutes: 2
     if: github.event_name == 'pull_request' || inputs.run_lint_frontend
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup Toolchain
         uses: ./.github/actions/setup-toolchain
         with:
@@ -125,6 +140,14 @@ jobs:
         working-directory: ./frontend
         run: npm run lint
 
+      - name: Format Check
+        working-directory: ./frontend
+        run: npm run format:check
+
+      - name: Typecheck
+        working-directory: ./frontend
+        run: npm run typecheck
+
   test-backend:
     name: Unit & Integration Test Backend
     needs: [lint-backend]
@@ -132,7 +155,7 @@ jobs:
     timeout-minutes: 5
     if: (github.event_name == 'pull_request' || inputs.run_test_backend) && !cancelled()
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup Toolchain
         uses: ./.github/actions/setup-toolchain
         with:
@@ -141,10 +164,10 @@ jobs:
 
       - name: Unit Tests
         working-directory: ./backend
-        run: go test ./internal/... -v -short -coverprofile=coverage.out
+        run: go test ./internal/... -race -v -short -coverprofile=coverage.out
 
       - name: Upload Coverage
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: backend-coverage
           path: backend/coverage.out
@@ -156,7 +179,7 @@ jobs:
     timeout-minutes: 2
     if: (github.event_name == 'pull_request' || inputs.run_test_frontend) && !cancelled()
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup Toolchain
         uses: ./.github/actions/setup-toolchain
         with:
@@ -168,7 +191,7 @@ jobs:
         working-directory: ./frontend
         run: npm run test:coverage
       - name: Upload Coverage
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: frontend-coverage
           path: frontend/coverage/
@@ -183,3 +206,59 @@ jobs:
       retries: 0
     secrets:
       SESSION_ENCRYPTION_KEY: ${{ secrets.SESSION_ENCRYPTION_KEY }}
+
+  lint-infra:
+    name: Lint Infra & Scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    if: github.event_name == 'pull_request' || inputs.run_lint_infra
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Actionlint
+        uses: rhysd/actionlint@03d0035246f3e81f36aed592ffb4bebf33a03106 # v1.7.7
+      - name: ShellCheck
+        run: |
+          find . -name '*.sh' -not -path '*/node_modules/*' -print0 | xargs -0 -r shellcheck
+
+  security-scan:
+    name: Security Scan (Secrets, SCA, Go Vulns)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event_name == 'pull_request' || inputs.run_security_scan
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Trivy (Secrets, Dependencies & Misconfigs)
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln,misconfig,secret'
+          severity: 'HIGH,CRITICAL'
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Setup Go Toolchain
+        uses: ./.github/actions/setup-toolchain
+        with:
+          go-mod-path: 'backend/go.mod'
+          go-sum-path: 'backend/go.sum'
+
+      - name: Go Vulnerability Check (govulncheck)
+        working-directory: ./backend
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+
+  sast-semgrep:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event_name == 'pull_request' || inputs.run_sast_semgrep
+    container:
+      image: semgrep/semgrep:1.187.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Run Semgrep
+        run: semgrep scan --config p/default --config p/golang --config p/typescript --config p/react --error --quiet

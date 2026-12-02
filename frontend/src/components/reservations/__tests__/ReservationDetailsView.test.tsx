@@ -1,4 +1,3 @@
-import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ReservationDetailsView } from "../ReservationDetailsView";
@@ -24,6 +23,7 @@ describe("ReservationDetailsView", () => {
     endDate: "2026-06-05T18:00:00Z",
     creditCost: 40,
     createdAt: "2026-05-01T10:00:00Z",
+    updatedAt: null,
     auditTrail: [],
   };
 

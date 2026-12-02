@@ -17,6 +17,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 )
 
 func TestHandleList_ValidationErrors(t *testing.T) {
@@ -110,7 +111,8 @@ func TestHandleUpdate_InvalidStatus_ReturnsBadRequest(t *testing.T) {
 	cmd := types.UpdateReservationCommand{
 		Status: &badStatus,
 	}
-	body, _ := json.Marshal(cmd)
+	body, err := json.Marshal(cmd)
+	require.NoError(t, err)
 
 	req := httptest.NewRequest(http.MethodPatch, "/reservations/res-1", bytes.NewReader(body))
 	req.SetPathValue("id", "res-1")
@@ -131,7 +133,8 @@ func TestHandleBulkUpdate_InvalidStatus_ReturnsBadRequest(t *testing.T) {
 		ReservationIDs: []string{"res-1", "res-2"},
 		Status:         "INVALID_STATUS",
 	}
-	body, _ := json.Marshal(cmd)
+	body, err := json.Marshal(cmd)
+	require.NoError(t, err)
 
 	req := httptest.NewRequest(http.MethodPost, "/reservations/bulk-status", bytes.NewReader(body))
 	req = testutils.WithUserContext(req, "admin-1", auth.RoleAdmin)
@@ -151,7 +154,8 @@ func TestHandleBulkUpdate_UserRole_CallsService(t *testing.T) {
 		ReservationIDs: []string{"res-1", "res-2"},
 		Status:         constants.ReservationStatusReturned,
 	}
-	body, _ := json.Marshal(cmd)
+	body, err := json.Marshal(cmd)
+	require.NoError(t, err)
 
 	req := httptest.NewRequest(http.MethodPatch, "/reservations/bulk", bytes.NewReader(body))
 	req = testutils.WithUserContext(req, "user-1", auth.RoleUser)

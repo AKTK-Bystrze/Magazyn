@@ -81,6 +81,7 @@ if [ ! -f "${ROOT_DIR}/.env" ]; then
 fi
 
 set -a
+# shellcheck source=/dev/null
 source <(sed 's/\r$//' "${ROOT_DIR}/.env")
 set +a
 

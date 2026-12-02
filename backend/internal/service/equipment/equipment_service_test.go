@@ -2,6 +2,7 @@ package equipment
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"magazyn/backend/internal/constants"
@@ -54,6 +55,21 @@ func TestCreateEquipment_DuplicateInternalID(t *testing.T) {
 	_, err := service.Create(ctx, cmd, "admin-id")
 	assert.Error(t, err)
 	assert.IsType(t, &types.ConflictError{}, err)
+	mockRepo.AssertExpectations(t)
+}
+func TestCreateEquipment_InternalIDCheckError(t *testing.T) {
+	mockRepo := new(mocks.MockEquipmentRepository)
+	service := NewEquipmentService(mockRepo, nil, nil, "http://localhost:54321")
+	ctx := context.Background()
+	cmd := types.CreateEquipmentCommand{
+		InternalID: "K-01",
+		TypeID:     "type-uuid",
+	}
+	dbErr := errors.New("database unavailable")
+	mockRepo.On("GetTypeByID", ctx, "type-uuid").Return(&types.PublicEquipmentTypesSelect{}, nil)
+	mockRepo.On("GetInternalIDCheck", ctx, "type-uuid", "K-01").Return(false, dbErr)
+	_, err := service.Create(ctx, cmd, "admin-id")
+	assert.ErrorIs(t, err, dbErr)
 	mockRepo.AssertExpectations(t)
 }
 func TestArchiveEquipment_Success(t *testing.T) {

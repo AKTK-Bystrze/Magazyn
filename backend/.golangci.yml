@@ -3,6 +3,8 @@ version: "2"
 run:
   timeout: 5m
   tests: true
+  build-tags:
+    - integration
 
 formatters:
   enable:
@@ -19,8 +21,31 @@ linters:
     - revive
     - gosec
     - misspell
+    - errcheck
+    - errorlint
+    - bodyclose
+    - nilerr
+    - depguard
   settings:
+    errcheck:
+      check-blank: true
     revive:
       enable-all-rules: false
       rules:
         - name: var-naming
+    depguard:
+      rules:
+        no-handler-to-repo:
+          files:
+            - "**/internal/handler/**"
+          deny:
+            - pkg: "magazyn/backend/internal/repository"
+              desc: "Handlers must call services, not repositories directly."
+        stdlib-http-only:
+          deny:
+            - pkg: "github.com/gin-gonic/gin"
+              desc: "Use net/http instead of Gin."
+            - pkg: "github.com/labstack/echo"
+              desc: "Use net/http instead of Echo."
+            - pkg: "github.com/go-chi/chi"
+              desc: "Use net/http instead of Chi."

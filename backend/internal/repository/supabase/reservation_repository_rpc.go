@@ -18,8 +18,11 @@ func (r *reservationRepository) CreateReservationsAtomic(ctx context.Context, us
 		"p_created_by_user_id": createdByUserID,
 		"p_reservations":       reservations,
 	}
-	paramBytes, _ := json.Marshal(params)
-	logger.Infof(ctx, "RPC Params: %s", string(paramBytes))
+	if paramBytes, err := json.Marshal(params); err != nil {
+		logger.Warnf(ctx, "Failed to marshal RPC params for logging: %v", err)
+	} else {
+		logger.Infof(ctx, "RPC Params: %s", string(paramBytes))
+	}
 	jsonStr := client.Rpc("create_reservation_atomic", "", params)
 	logger.Infof(ctx, "RPC Response: %s", jsonStr)
 	var result struct {

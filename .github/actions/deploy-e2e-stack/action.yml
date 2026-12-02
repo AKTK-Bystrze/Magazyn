@@ -46,15 +46,22 @@ runs:
   steps:
     - name: Create .env file
       shell: bash
+      env:
+        INPUT_SUPABASE_URL: ${{ inputs.supabase-url }}
+        INPUT_SUPABASE_ANON_KEY: ${{ inputs.supabase-anon-key }}
+        INPUT_SUPABASE_SERVICE_ROLE_KEY: ${{ inputs.supabase-service-role-key }}
+        INPUT_BACKEND_URL: ${{ inputs.backend-url }}
+        INPUT_APP_URL: ${{ inputs.app-url }}
+        INPUT_SESSION_ENCRYPTION_KEY: ${{ inputs.session-encryption-key }}
       run: |
         echo "Creating .env file..."
         cat > .env <<EOF
-        PUBLIC_SUPABASE_URL=${{ inputs.supabase-url }}
-        PUBLIC_SUPABASE_ANON_KEY=${{ inputs.supabase-anon-key }}
-        SUPABASE_SERVICE_ROLE_KEY=${{ inputs.supabase-service-role-key }}
-        PUBLIC_BACKEND_URL=${{ inputs.backend-url }}
-        PUBLIC_APP_URL=${{ inputs.app-url }}
-        SESSION_ENCRYPTION_KEY=${{ inputs.session-encryption-key }}
+        PUBLIC_SUPABASE_URL=${INPUT_SUPABASE_URL}
+        PUBLIC_SUPABASE_ANON_KEY=${INPUT_SUPABASE_ANON_KEY}
+        SUPABASE_SERVICE_ROLE_KEY=${INPUT_SUPABASE_SERVICE_ROLE_KEY}
+        PUBLIC_BACKEND_URL=${INPUT_BACKEND_URL}
+        PUBLIC_APP_URL=${INPUT_APP_URL}
+        SESSION_ENCRYPTION_KEY=${INPUT_SESSION_ENCRYPTION_KEY}
         CADDY_FILE=Caddyfile.test
         CADDY_PORT=80
         EOF
