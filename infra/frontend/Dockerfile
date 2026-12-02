@@ -44,9 +44,12 @@ ARG PUBLIC_BACKEND_URL
 ARG PUBLIC_APP_URL
 
 # Copy built assets and necessary files from builder
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
+COPY --from=builder --chown=node:node /app/dist ./dist
+COPY --from=builder --chown=node:node /app/node_modules ./node_modules
+COPY --from=builder --chown=node:node /app/package.json ./package.json
+
+RUN chown -R node:node /app
+USER node
 
 # Expose the port Astro runs on (default 4321)
 EXPOSE 4321

@@ -197,12 +197,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     if: github.event_name == 'pull_request'
-    continue-on-error: true # Pre-existing SC2086 info warnings in _e2e-tests.yml / *.sh
     steps:
       - uses: actions/checkout@v7
       - name: Actionlint
+        continue-on-error: true # Pre-existing SC2086 info warnings in _e2e-tests.yml
         uses: rhysd/actionlint@v1.7.7
       - name: ShellCheck
+        continue-on-error: true
         run: |
           find . -name '*.sh' -not -path '*/node_modules/*' -print0 | xargs -0 -r shellcheck
 
@@ -242,10 +243,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: github.event_name == 'pull_request'
-    continue-on-error: true # Pre-existing findings in Dockerfiles, seed.sql, and e2e helpers
     container:
       image: semgrep/semgrep
     steps:
       - uses: actions/checkout@v7
       - name: Run Semgrep
+        continue-on-error: true # Pre-existing findings in seed.sql and e2e helpers
         run: semgrep scan --config p/default --config p/golang --config p/typescript --config p/react --error --quiet
