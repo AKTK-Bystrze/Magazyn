@@ -12,3 +12,7 @@ extensions/*/local-config.yml
 # Execution consent is stored separately in the user's local trust registry.
 integrations/packages/
 integrations/packages.json
+
+# Remote catalog caches and per-checkout workflow run state/snapshots.
+**/.cache/
+workflows/runs/
