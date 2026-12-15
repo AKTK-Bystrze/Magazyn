@@ -34,7 +34,6 @@ updates:
       include: "scope"
     labels:
       - "dependencies"
-      - "frontend"
 
   # Backend (Go modules)
   - package-ecosystem: "gomod"
@@ -52,7 +51,6 @@ updates:
       include: "scope"
     labels:
       - "dependencies"
-      - "backend"
 
   # GitHub Actions
   - package-ecosystem: "github-actions"
@@ -70,7 +68,6 @@ updates:
       include: "scope"
     labels:
       - "dependencies"
-      - "ci"
 
   # Docker (Backend, Frontend, Compose)
   - package-ecosystem: "docker"
@@ -91,4 +88,3 @@ updates:
       include: "scope"
     labels:
       - "dependencies"
-      - "infra"
