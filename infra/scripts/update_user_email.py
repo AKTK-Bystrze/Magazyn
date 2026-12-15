@@ -24,12 +24,11 @@ Behavior:
 """
 
 import argparse
+import http.client
 import json
 import os
 import sys
-import urllib.error
 import urllib.parse
-import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
 
@@ -81,6 +80,16 @@ def api_request(
     extra_headers: Optional[Dict[str, str]] = None,
 ) -> Any:
     """Execute a JSON HTTP request against Supabase REST/Auth APIs."""
+    parsed_url = urllib.parse.urlsplit(url)
+    if parsed_url.scheme not in {"http", "https"} or not parsed_url.hostname:
+        raise ValueError("Supabase URL must use HTTP or HTTPS and include a hostname.")
+    if parsed_url.scheme == "http" and parsed_url.hostname not in {
+        "localhost",
+        "127.0.0.1",
+        "::1",
+    }:
+        raise ValueError("Plain HTTP is only allowed for a local Supabase instance.")
+
     headers = {
         "apikey": service_key,
         "Authorization": f"Bearer {service_key}",
@@ -90,14 +99,24 @@ def api_request(
         headers.update(extra_headers)
 
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    connection_type = (
+        http.client.HTTPSConnection
+        if parsed_url.scheme == "https"
+        else http.client.HTTPConnection
+    )
+    connection = connection_type(parsed_url.hostname, parsed_url.port, timeout=30)
+    request_path = urllib.parse.urlunsplit(
+        ("", "", parsed_url.path or "/", parsed_url.query, "")
+    )
     try:
-        with urllib.request.urlopen(req) as resp:
-            body = resp.read().decode("utf-8")
-            return json.loads(body) if body else None
-    except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {exc.code} {method} {url}: {err_body}") from exc
+        connection.request(method, request_path, body=data, headers=headers)
+        response = connection.getresponse()
+        body = response.read().decode("utf-8")
+        if response.status >= 400:
+            raise RuntimeError(f"HTTP {response.status} {method} {url}: {body}")
+        return json.loads(body) if body else None
+    finally:
+        connection.close()
 
 
 def find_profile_by_username(base_url: str, service_key: str, username: str) -> Dict[str, Any]:
