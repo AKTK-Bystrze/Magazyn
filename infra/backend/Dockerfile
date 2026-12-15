@@ -1,4 +1,4 @@
-FROM golang:1.27.4-alpine AS builder
+FROM golang:1.27.5-alpine AS builder
 
 # Set working directory
 WORKDIR /app
@@ -17,7 +17,7 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o main ./cmd/api/main.go
 
 # --- Runtime Stage ---
-FROM alpine:3.24 AS runtime
+FROM alpine:3.25 AS runtime
 
 # Install ca-certificates for HTTPS requests
 RUN apk add --no-cache ca-certificates
