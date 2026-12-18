@@ -8,7 +8,7 @@ flowchart TB
         Browser["Browser"]
     end
 
-    subgraph Frontend["Frontend Application (Astro 7 + React 19)"]
+    subgraph Frontend["Frontend Application (Astro + React)"]
         subgraph AstroLayer["Astro SSR Layer"]
             Pages["Pages<br/>(Routes)"]
             Layouts["Layouts"]

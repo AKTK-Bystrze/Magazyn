@@ -2,10 +2,10 @@
 
 ## 1. Tech Stack
 
-- **Framework**: Astro 7 (Static Site Generation + Server-Side Rendering)
-- **UI Library**: React 19 (interactive components)
-- **Styling**: Tailwind CSS 4 + Shadcn/ui
-- **Language**: TypeScript 6
+- **Framework**: Astro (Server-Side Rendering)
+- **UI Library**: React (interactive components)
+- **Styling**: Tailwind CSS + Shadcn/ui
+- **Language**: TypeScript
 - **State Management**: React Query (`@tanstack/react-query`)
 - **Authentication**: Supabase Auth (HttpOnly encrypted session cookie)
 - **Testing**: Vitest (Unit) + Playwright (E2E)

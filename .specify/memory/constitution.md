@@ -4,7 +4,7 @@
 
 ### I. Layered Architecture & Standard Library Discipline
 
-The Go backend MUST enforce strict layered architecture (`handler` → `service` → `repository`), keeping all business logic in the `service` layer. Routing MUST use the Go standard library `net/http` with `http.NewServeMux()`, without external web frameworks. Dependencies MUST be provided via constructor injection with zero global state, and `context.Context` MUST be propagated from HTTP requests through services to repositories. Domain errors MUST use structured error types mapped to HTTP status codes at the handler layer. The frontend MUST use Astro 7 SSR with React 19 interactive islands, route client API calls through Astro BFF `/api` proxy endpoints, and apply Single Responsibility Principle separation between container components, presentation islands, and custom hooks.
+The Go backend MUST enforce strict layered architecture (`handler` → `service` → `repository`), keeping all business logic in the `service` layer. Routing MUST use the Go standard library `net/http` with `http.NewServeMux()`, without external web frameworks. Dependencies MUST be provided via constructor injection with zero global state, and `context.Context` MUST be propagated from HTTP requests through services to repositories. Domain errors MUST use structured error types mapped to HTTP status codes at the handler layer. The frontend MUST use Astro SSR with React interactive islands, route client API calls through Astro BFF `/api` proxy endpoints, and apply Single Responsibility Principle separation between container components, presentation islands, and custom hooks.
 
 *Rationale*: Clear layer boundaries and standard-library discipline prevent framework lock-in, keep business logic testable in isolation, and maintain predictable request and UI state flows.
 
@@ -32,15 +32,15 @@ Services MUST emit structured logs and expose metrics compatible with the Promet
 
 ## Technology Stack & Constraints
 
-- **Frontend**: Astro 7 (SSR), React 19, TypeScript 6, Tailwind 4, Shadcn/ui, TanStack Query, Zod.
-- **Backend**: Go 1.27 (`net/http`), `supabase-go`, `gotrue-go`.
+- **Frontend**: Astro (SSR), React, TypeScript, Tailwind CSS, Shadcn/ui, TanStack Query, Zod.
+- **Backend**: Go (`net/http`), `supabase-go`, `gotrue-go`.
 - **Database & Auth**: Supabase (PostgreSQL, passwordless magic-link Auth, Storage).
 - **Infrastructure & Observability**: Docker Compose, Caddy, Prometheus, Grafana Alloy, `admin.sh` operations cockpit.
 - **Project Structure**: All changes MUST conform to the established monorepo layout (`frontend/src/`, `backend/cmd/api/`, `backend/internal/`, `supabase/migrations/`, `infra/`, `documentation/`).
 
 ## Development Workflow & Quality Gates
 
-- **Planning & Approval**: Non-trivial changes, documentation updates, and configuration edits MUST be planned and approved before execution.
+- **Planning & Approval**: Non-trivial changes MUST be planned proportionately before execution. When the configured Spec Kit workflow defines review gates, those gates MUST be completed as configured and MUST NOT be waived by other agent instructions or documentation. Outside those gates, approval is required when a consequential decision is unresolved, work would exceed the agreed scope, or the user explicitly requests approval before implementation; routine implementation steps MUST NOT pause for approval.
 - **Commit Standards**: Commits MUST follow Conventional Commits enforced by Husky and `commitlint`.
 - **Verification Gates**: Relevant linters (`golangci-lint`, ESLint), formatters (Prettier), and unit/E2E test suites MUST pass before merging or completing tasks.
 - **Documentation Sync**: Code, API, and database schema or RPC changes MUST update the corresponding scoped repo docs in the same PR so drift is caught before merge.
@@ -54,4 +54,6 @@ Amendments require documented rationale, explicit maintainer approval, and a sem
 - **MINOR**: Addition of a new principle or section, or material expansion of existing guidance.
 - **PATCH**: Clarifications, wording improvements, or non-semantic refinements.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-02
+**Amendment history**: Version 1.1.0 establishes configured Spec Kit review gates as authoritative and clarifies the task-generation requirement for tests. Version 1.0.2 clarifies approval requirements to support autonomous execution within the agreed task scope.
+
+**Version**: 1.1.0 | **Ratified**: 2026-12-02 | **Last Amended**: 2026-12-15
