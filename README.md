@@ -266,9 +266,9 @@ go test -tags=integration ./...
 
 This project uses **Husky** and **lint-staged** for pre-commit code formatting:
 
-- Automatically formats `.js`, `.jsx`, `.ts`, `.tsx`, `.json`, and `.md` files
-- Uses Prettier for consistent code style
-- Runs on every commit
+- Formats staged frontend `.js`, `.jsx`, `.ts`, `.tsx`, `.astro`, `.css`, `.json`, and `.md` files
+- Uses ESLint fixes for applicable JavaScript, TypeScript, and Astro files, then Prettier for formatting
+- Runs when committing matching staged files
 
 ### Conventional Commits
 

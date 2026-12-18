@@ -2,6 +2,26 @@
 
 Commit messages and pull request titles use the Conventional Commits format:
 
+## Branch names
+
+Use a lowercase, kebab-case branch name in this format:
+
+```text
+<type>/<issue-number>-<short-description>
+```
+
+Include the issue number when one exists; otherwise omit it:
+
+```text
+feat/183-equipment-view-layouts
+fix/412-session-refresh
+docs/branch-naming
+```
+
+Use a type that matches the primary change, such as `feat`, `fix`, `docs`,
+`refactor`, `test`, `ci`, or `chore`. Keep the description short and specific.
+
+## Commit messages and pull request titles
 ```text
 <type>(<scope>): <description>
 
