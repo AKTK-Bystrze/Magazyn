@@ -29,6 +29,11 @@ on:
         required: false
         type: boolean
         default: false
+      pr_title:
+        description: 'PR title to validate when running this workflow manually'
+        required: false
+        type: string
+        default: ''
       run_lint_backend:
         description: 'Lint Backend'
         required: false
@@ -83,25 +88,24 @@ jobs:
     timeout-minutes: 1
     if: github.event_name == 'pull_request' || inputs.run_pr_title_validation
     permissions:
+      contents: read
       pull-requests: read
     steps:
-      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          types: |
-            feat
-            fix
-            docs
-            style
-            refactor
-            perf
-            test
-            build
-            ci
-            chore
-            revert
-          requireScope: false
+          node-version: '22.23.4'
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
+      - name: Install Dependencies
+        working-directory: ./frontend
+        run: npm ci
+      - name: Validate Title
+        working-directory: ./frontend
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title || inputs.pr_title }}
+        run: printf '%s\n' "$PR_TITLE" | npm run lint:commit
 
   lint-backend:
     name: Lint Backend
