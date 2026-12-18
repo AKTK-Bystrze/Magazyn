@@ -2,6 +2,8 @@
 
 This index provides navigation to all project documentation
 
+GitHub Copilot starts with [repository instructions](../.github/copilot-instructions.md), which point to the constitution and relevant scoped rules. Agent-specific rules remain in `.agent/`; this index is the task-oriented map to technical documentation.
+
 ## ⚡ Agent Quick-Reference & Task Matrix
 
 The following task matrix maps core development workflows directly to their implementation paths, architectural constraints, and cross-referenced guides:
@@ -22,7 +24,7 @@ The following task matrix maps core development workflows directly to their impl
 - [Backend Developer Guide](backend/README.md) - Dense, precise reference for backend architecture, security, and conventions.
 
 ### Backend Rules
-Backend rules and guidelines (e.g. testing, docker, db migrations) are maintained directly as agent rules in the .agent/rules/ directory at the project root.
+Use the [Backend Developer Guide](backend/README.md), [Database Documentation](database/db-doc.md), and relevant operations guides as the canonical technical references. The concise [Go testing rule](../.agent/rules/go-testing.md) and [Supabase migration rule](../.agent/rules/db-supabase-migrations.md) supplement those references for agents and remain subordinate to Spec Kit.
 
 ---
 

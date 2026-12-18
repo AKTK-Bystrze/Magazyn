@@ -32,7 +32,7 @@
 
 ## 4. Local CI Simulation for E2E
 To run Playwright locally identical to GitHub Actions:
-1. Map `host.docker.internal` to `127.0.0.1` (Linux: `/etc/hosts`).
+1. Configure host name resolution so `host.docker.internal` resolves to `127.0.0.1`.
 2. Point `.env` to `PUBLIC_SUPABASE_URL=http://host.docker.internal:54321`.
 3. Start Supabase locally: `npx supabase start`.
 4. Deploy the stack: `cd infra && docker compose --env-file ../.env up -d`.

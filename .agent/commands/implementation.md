@@ -1,76 +1,33 @@
-Your task is to implement a frontend feature based on the provided implementation plan and project rules.
+---
+description: Frontend implementation guidance for Magazyn
+globs:
+alwaysApply: false
+---
 
-## Required Information
+# Frontend Implementation
 
-Before starting, provide:
-1. **Implementation Plan** — attach or reference the plan document (e.g., `.ai/[feature]-implementation-plan.md`)
-2. **Any additional context** — specific requirements or constraints
+This command supplements Spec Kit; it does not replace or override the constitution, configured workflow gates, feature specification, plan, or task list. Use it for frontend-specific implementation details.
 
-## Project Context
+## Read the relevant references
 
-Before implementing, review:
+- `documentation/README.md`: task-to-code map and technical references
+- `documentation/frontend/architecture.md`: frontend architecture and API proxy flow
+- `documentation/frontend/guidelines.md`: TypeScript and React conventions
+- `documentation/frontend/testing.md`: unit and Playwright test practices
+- `documentation/overview/api.md`: API and BFF contracts
+- `.agent/rules/api-supabase-astro-init.md`: only when changing authentication or session integration
 
-- `@src/types.ts` — all TypeScript types, DTOs, and interfaces
-- `.agent/rules/shared.md` — tech stack, project structure, clean code practices
-- `.agent/rules/frontend.md` — Tailwind, ARIA guidelines
-- `.agent/rules/astro.md` — Astro pages, API routes, middleware
-- `.agent/rules/react.md` — React components and hooks
-- `.agent/rules/ui-shadcn-helper.md` — Shadcn/ui component usage
-- `.agent/rules/backend.md` — Supabase and Zod validation
-- `.agent/rules/api-supabase-astro-init.md` — Supabase SSR integration patterns
-- `.agent/rules/good-practises.md` — documentation standards, DRY, constants management
+Read only the references relevant to the task and verify their paths and patterns in code before relying on them.
 
-## Implementation Approach
+## Implementation requirements
 
-**Implement incrementally — max 3 steps at a time, then stop and wait for feedback.**
+- Route browser requests through same-origin Astro API proxies; do not call the Go backend directly from React.
+- Use the existing validation, DTO, and transformer patterns at API boundaries.
+- Follow the repository's component, hook, route, constants, and styling conventions.
+- Add or update focused tests for behavior changes, in line with the constitution.
+- Update relevant documentation when behavior, APIs, schema, or operational procedures change.
+- Complete the requested work end to end; do not stop at an arbitrary checkpoint or pause for routine approval.
 
-## Implementation Checklist
+## Verification
 
-### 1. Component Structure
-- Identify all components in the plan. Create a hierarchical structure.
-- React components → `src/components/[feature]/`
-- Custom hooks → `src/hooks/`
-- Astro pages → `src/pages/`
-- API routes → `src/pages/api/`
-
-### 2. API Integration
-- Use the **API Proxy pattern**: React → `/api/*` (Astro route) → Go backend.
-- Inject `locals.accessToken` into the `Authorization` header when proxying.
-- Handle API responses with the **Transformer layer** (Zod validation + snake_case → camelCase).
-
-### 3. State Management
-- Server state → React Query (`useQuery`, `useMutation`) via hooks in `src/hooks/`.
-- UI state → `useState` / `useReducer` local to the component.
-- Wrap trees requiring data fetching in `<QueryProvider>`.
-
-### 4. Constants & UI Strings
-- **Never** hardcode route strings — use `ROUTES` constants.
-- **Never** hardcode UI text (especially Polish) inline — use `lib/config/constants/`.
-- Status/role enums in constants **must** match the database ENUMs exactly.
-
-### 5. Styling
-- Tailwind CSS utility classes. Follow Shadcn/ui component patterns.
-- Ensure responsiveness if required by the plan.
-
-### 6. Error Handling
-- Guard clauses and early returns for all error conditions.
-- Handle `isLoading` and `error` states for every `useQuery`.
-- Wrap complex trees with `<ErrorBoundary>`.
-
-### 7. Type Safety
-- Use types from `src/types.ts` for all DTOs.
-- Use Zod for runtime validation in API routes.
-
-### 8. Testing (if specified in the plan)
-- Unit tests: follow `.agent/rules/vitest-unit-testing.md`.
-- E2E tests: follow `.agent/rules/playwright-e2e-itesting.md`. Add `data-testid` attributes to interactive elements.
-
-## Verification Before Each Iteration
-
-1. ✅ Reflects the implementation plan accurately
-2. ✅ All rule files followed
-3. ✅ API Proxy + Transformer pattern used correctly
-4. ✅ No hardcoded routes or UI strings
-5. ✅ Error handling implemented
-6. ✅ Types correct throughout
-7. ✅ Prettier/lint clean (`npm run lint:fix`)
+Use the [repository validation commands](../rules/local-tools.md) to select the smallest relevant checks. For E2E environment setup, follow the [frontend testing guide](../../documentation/frontend/testing.md). Run E2E tests for critical user flows when the required environment is available, and report checks that could not be run.

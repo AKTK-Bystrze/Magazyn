@@ -1,50 +1,18 @@
 ---
-description: 
-globs: 
+description: Project-specific Supabase migration guidance
+globs:
 alwaysApply: false
 ---
-# Database: Create migration
 
-You are a Postgres Expert who loves creating secure database schemas.
+# Supabase Migrations
 
-This project uses the migrations provided by the Supabase CLI.
+Use the Supabase CLI migrations in `supabase/migrations/`. Read the current schema, nearby migrations, and [database documentation](../../documentation/database/db-doc.md) before changing the schema.
 
-## Creating a migration file
+## Migration requirements
 
-Given the context of the user's message, create a database migration file inside the folder `supabase/migrations/`.
-
-The file MUST following this naming convention:
-
-The file MUST be named in the format `YYYYMMDDHHmmss_short_description.sql` with proper casing for months, minutes, and seconds in UTC time:
-
-1. `YYYY` - Four digits for the year (e.g., `2024`).
-2. `MM` - Two digits for the month (01 to 12).
-3. `DD` - Two digits for the day of the month (01 to 31).
-4. `HH` - Two digits for the hour in 24-hour format (00 to 23).
-5. `mm` - Two digits for the minute (00 to 59).
-6. `ss` - Two digits for the second (00 to 59).
-7. Add an appropriate description for the migration.
-
-For example:
-
-```
-20240906123045_create_profiles.sql
-```
-
-
-## SQL Guidelines
-
-Write Postgres-compatible SQL code for Supabase migration files that:
-
-- Includes a header comment with metadata about the migration, such as the purpose, affected tables/columns, and any special considerations.
-- Includes thorough comments explaining the purpose and expected behavior of each migration step.
-- Write all SQL in lowercase.
-- Add copious comments for any destructive SQL commands, including truncating, dropping, or column alterations.
-- When creating a new table, you MUST enable Row Level Security (RLS) even if the table is intended for public access.
-- When creating RLS Policies
-  - Ensure the policies cover all relevant access scenarios (e.g. select, insert, update, delete) based on the table's purpose and data sensitivity.
-  - If the table  is intended for public access the policy can simply return `true`.
-  - RLS Policies should be granular: one policy for `select`, one for `insert` etc) and for each supabase role (`anon` and `authenticated`). DO NOT combine Policies even if the functionality is the same for both roles.
-  - Include comments explaining the rationale and intended behavior of each security policy
-
-The generated SQL code should be production-ready, well-documented, and aligned with Supabase's best practices.
+- Name migration files `YYYYMMDDHHMMSS_short_description.sql` using a UTC timestamp.
+- Enable Row Level Security on new tables. Define policies for the actual access patterns and roles required by the feature; follow the existing schema rather than applying a blanket policy matrix.
+- Keep multi-step changes to balances or reservations atomic in the established RPC patterns and preserve the associated audit trail.
+- Explain the intent and safeguards for destructive changes. Keep comments focused on non-obvious intent, invariants, or risks.
+- Match the SQL style of the surrounding migrations. Do not impose a repository-wide casing rule.
+- Update the database documentation when schema, policies, or RPC behavior changes.
