@@ -113,7 +113,7 @@ Database instance is created on Supabase. It can be started locally or remotely 
 
 4. **Logging In**
 
-   1. Navigate to the login page: [http://localhost/login](http://localhost:/login)
+   1. Navigate to the login page: [http://localhost/login](http://localhost/login)
    2. Enter one of the pre-seeded test accounts:
       - **Admin User**: `admin@example.com`
       - **Standard User**: `user@example.com`
@@ -181,7 +181,7 @@ Database instance is created on Supabase. It can be started locally or remotely 
 
 The application uses passwordless authentication via Magic Links. During local development:
 
-1. Navigate to the login page: [http://localhost:80login](http://localhost:80/login)
+1. Navigate to the login page: [http://localhost/login](http://localhost/login)
 2. Enter one of the pre-seeded test accounts:
    - **Admin User**: `admin@example.com`
    - **Standard User**: `user@example.com`
