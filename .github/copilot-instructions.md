@@ -10,7 +10,7 @@ Use this file as a navigation entry point.
 ## Find task guidance
 
 - **Spec Kit**: [workflows](../.specify/workflows/), [templates](../.specify/templates/), and applicable feature artifacts under `specs/`.
-- **Agent integration guidance**: [rules](../.agent/rules/), [commands](../.agent/commands/), and [workflows](../.agent/workflows/).
+- **Agent integration guidance**: [rules](../.agent/rules/), [commands](../.agent/commands/), and [workflows](../.agent/workflows/). For PRs, follow the [PR workflow](../.agent/workflows/pull-requests.md) and [Conventional Commits guide](../documentation/overview/conventional-commits.md).
 - **Project documentation and task-to-code map**: [documentation index](../documentation/README.md).
 
 Read only the relevant guidance, verify paths and patterns in the code, and follow the selected workflow for implementation and verification.

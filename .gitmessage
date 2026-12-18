@@ -1,0 +1,6 @@
+<type>(<scope>): <description>
+
+# Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert
+# Scope is optional. Choose the type based on the primary change.
+# Start the description with a lowercase letter; uppercase acronyms are okay.
+# Add a blank line before an optional body or footer.

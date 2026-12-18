@@ -1,10 +1,8 @@
-# Conventional Commits Guide
+# Conventional Commits
 
-This project follows the [Conventional Commits](https://www.conventionalcommits.org/) specification for commit messages and PR titles.
+Commit messages and pull request titles use the Conventional Commits format:
 
-## Format
-
-```
+```text
 <type>(<scope>): <description>
 
 [optional body]
@@ -12,104 +10,63 @@ This project follows the [Conventional Commits](https://www.conventionalcommits.
 [optional footer(s)]
 ```
 
-**Examples:**
-- `feat: add calendar view`
-- `fix(backend): correct credit calculation`
-- `docs: update API documentation`
+The scope is optional. Use a lowercase scope when included, and start the description with a lowercase letter. Uppercase acronyms within the description are okay. Headers may be up to 120 characters. Choose one type based on the primary change:
 
-## Commit Types & When to Use Them
+| Type       | Use for                                           |
+| ---------- | ------------------------------------------------- |
+| `feat`     | New functionality or enhancements                 |
+| `fix`      | Bug fixes                                         |
+| `docs`     | Documentation-only changes                        |
+| `style`    | Formatting or style changes without logic changes |
+| `refactor` | Code restructuring without behavior changes       |
+| `perf`     | Performance improvements                          |
+| `test`     | Test-only changes                                 |
+| `build`    | Build system or dependency changes                |
+| `ci`       | CI/CD changes                                     |
+| `chore`    | Maintenance and tooling                           |
+| `revert`   | Reverting a previous commit                       |
 
-| Type | Version Bump | When to Use | Example |
-|------|--------------|-------------|---------|
-| `feat:` | Minor (v1.0.0 → v1.1.0) | New feature, enhancement, or capability | `feat: add calendar view`<br>`feat(auth): implement 2FA` |
-| `fix:` | Patch (v1.0.0 → v1.0.1) | Bug fix, error correction | `fix: resolve login redirect`<br>`fix(backend): correct credit calc` |
-| `docs:` | No release | Documentation only changes | `docs: update API guide`<br>`docs(setup): add Docker instructions` |
-| `style:` | No release | Code style/formatting (no logic change) | `style: format code with prettier`<br>`style: fix indentation` |
-| `refactor:` | No release | Code restructuring (no feature/bug change) | `refactor: extract auth service`<br>`refactor(ui): simplify component` |
-| `perf:` | Patch (v1.0.0 → v1.0.1) | Performance improvements | `perf: optimize database queries`<br>`perf(frontend): lazy load images` |
-| `test:` | No release | Adding or updating tests | `test: add unit tests for auth`<br>`test(e2e): add reservation flow` |
-| `build:` | No release | Build system or dependencies | `build: update frontend build config`<br>`build: update dependency tooling` |
-| `ci:` | No release | CI/CD configuration changes | `ci: add PR title validation`<br>`ci: optimize workflow caching` |
-| `chore:` | No release | Maintenance tasks, tooling | `chore: update dependencies`<br>`chore: clean up old files` |
-| `revert:` | Depends on reverted commit | Reverting a previous commit | `revert: remove feature X` |
+Examples:
 
-**Common scopes:**
-- `auth`, `ui`, `backend`, `frontend`, `api`, `db`, `e2e`, `ci`, `docs`
-
-## Quick Reference for Common Changes
-
-- 🆕 Adding a feature → `feat:`
-- 🐛 Fixing a bug → `fix:`
-- 📝 Updating docs → `docs:`
-- ♻️ Refactoring code → `refactor:`
-- ✅ Adding tests → `test:`
-- ⚡ Improving performance → `perf:`
-- 🔧 Config/tooling changes → `chore:` or `ci:`
-
-### Breaking Changes (Major Version Bump)
-
-For changes that break backward compatibility (v1.0.0 → v2.0.0):
-- Add `!` after type: `feat!: redesign API endpoints`
-- Or include `BREAKING CHANGE:` in commit body
-
-**Example:**
+```text
+feat(reservations): add calendar view
+fix(auth): resolve login redirect loop
+docs: update API documentation
 ```
+
+For breaking changes, add `!` after the type or include a `BREAKING CHANGE:` footer:
+
+```text
 feat!: redesign reservation API
 
-BREAKING CHANGE: The /api/reservations endpoint now returns
-a different response format. Clients must update their code.
+BREAKING CHANGE: The reservation API response format has changed.
 ```
 
-## Testing PR Titles Locally
+## Pull request titles
 
-Before opening a PR, validate your title format:
+PRs are squash merged, so the PR title becomes the final commit message. Use a Conventional Commit title that summarizes all changes in the PR, selecting the type for the primary change. The PR body template is in `.github/PULL_REQUEST_TEMPLATE.md`.
+
+## Commit template and validation
+
+To use the repository's commit-message template, configure it once from the repository root:
 
 ```bash
-cd frontend
-
-# Test a valid PR title
-echo "feat: add new feature" | npx commitlint
-# ✅ No output = success
-
-# Test an invalid PR title  
-echo "Updated stuff" | npx commitlint
-# ❌ Error: subject may not be empty, type may not be empty
-
-# Test with wrong type
-echo "update: add feature" | npx commitlint
-# ❌ Error: type must be one of [feat, fix, docs, ...]
+git config --local commit.template .gitmessage
 ```
 
-## PR Titles and Squash Merge
+Commitlint is configured in `frontend/commitlint.config.js` and shared by the local Husky hook and PR-title CI. To validate a message manually from `frontend`:
 
-> [!IMPORTANT]
-> Since we use **squash merge**, the PR title becomes the final commit message in the main branch.
+```bash
+printf '%s\n' 'feat(auth): add OAuth support' | npm run lint:commit
+```
 
-**Key points:**
-- Make your PR title descriptive and follow Conventional Commits format
-- The PR title should summarize ALL changes in the PR, not just the first commit
-- Choose the type based on the PRIMARY change in the PR
-- Individual commits within the PR can have any format, but the PR title matters most
+CI checks PR titles automatically. The same check can be run manually from the Actions workflow by enabling title validation and providing a PR title.
 
-## Enforcement
+## Release impact
 
-**Automated Validation:**
-- **CI**: PR titles are validated automatically on every pull request
-- **Local**: Commits are validated via commitlint with husky git hooks
-- Both use the same rules defined in `frontend/commitlint.config.js`
-
-## Release Process
-
-Semantic release uses commit messages to determine version bumps:
-
-| Commits in Release | Version Bump | Example |
-|-------------------|--------------|---------|
-| Only `fix:` | Patch | v1.0.0 → v1.0.1 |
-| At least one `feat:` | Minor | v1.0.0 → v1.1.0 |
-| Any `BREAKING CHANGE:` or `!` | Major | v1.0.0 → v2.0.0 |
-| Only `docs:`, `chore:`, etc. | No release | No version change |
-
-**What gets created:**
-- GitHub Release with auto-generated release notes
-- `CHANGELOG.md` file committed to the repository
-- Git tag (e.g., `v1.2.0`)
+| Change                                      | Release impact           |
+| ------------------------------------------- | ------------------------ |
+| `feat`                                      | Minor version bump       |
+| `fix` or `perf`                             | Patch version bump       |
+| Breaking change (`!` or `BREAKING CHANGE:`) | Major version bump       |
+| Other types                                 | No release by themselves |
