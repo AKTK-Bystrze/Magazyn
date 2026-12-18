@@ -11,7 +11,7 @@ alwaysApply: false
 - Always use UPPERCASED keywords
 
 ### Base Image Selection
-- Always use specific version tags matching tech stack (e.g., `node:22-alpine` not `node:latest`)
+- Always use specific version tags matching tech stack (e.g., `node:26.15.0-alpine` not `node:latest`)
 - Use images compatible with CI/CD & Github Actions runner - `ubuntu-latest`
 - Choose slim/alpine variants for production images
 - Use two-stage builds to separate build and runtime environments

@@ -263,8 +263,8 @@ cmd_deploy() {
     -v magazyn_npm_cache:/root/.npm \
     -v "${ROOT_DIR}:/app" \
     -w /app \
-    node:22-alpine \
-    npx --yes supabase@2.116.0 db push --yes --db-url "${DB_CONNECTION_STRING}"; then
+    node:26.15.0-alpine \
+    npx --yes supabase@3.7.0 db push --yes --remote="${DB_CONNECTION_STRING}"; then
     fail "Database migration failed!"
     echo "Your previous containers are still running. If DB requires restoration, run:"
     echo "  ./admin.sh rollback ${CURRENT_COMMIT}"
