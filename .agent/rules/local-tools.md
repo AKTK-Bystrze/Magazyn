@@ -11,13 +11,15 @@ Run checks from the directory indicated.
 ## Backend (`backend/`)
 
 ```sh
+go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0 fmt
+go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0 run ./...
 go test ./internal/... -short
 go build ./cmd/api
 go vet ./...
-golangci-lint run
 govulncheck ./...
 ```
 
+The pinned `fmt` command applies the configured Go formatters. The pinned `run` command checks formatting and runs linters, matching CI.
 The race-enabled test suite runs in CI and requires a C compiler.
 
 ## Frontend (`frontend/`)
