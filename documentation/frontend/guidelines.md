@@ -32,3 +32,8 @@
 - **DO**: Use early returns and guard clauses.
 - **DO**: Wrap complex widget trees with `<ErrorBoundary>`.
 - **DO**: Handle `isLoading` and `error` states gracefully when using `useQuery`.
+
+## 7. Accessibility
+- Prefer semantic HTML and native controls; provide accessible names for interactive elements.
+- Use ARIA only when native semantics are insufficient, and avoid redundant roles or attributes.
+- Ensure custom interactive components support keyboard use and expose their state to assistive technology.

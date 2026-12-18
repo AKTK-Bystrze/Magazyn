@@ -8,7 +8,7 @@ flowchart TB
 
     Caddy["Caddy Reverse Proxy<br/>(HTTPS, Routing)"]
 
-    Frontend["Frontend<br/>Astro 5 SSR + React 19<br/>TanStack Query"]
+    Frontend["Frontend<br/>Astro SSR + React<br/>TanStack Query"]
 
     Backend["Backend API<br/>Go (net/http)<br/>Business Logic"]
 
@@ -60,8 +60,8 @@ flowchart TB
 
 ### Frontend (Astro + React)
 
-- **Astro 5**: SSR pages, layouts, server-side encrypted HttpOnly session management middleware
-- **React 19**: Interactive components (cart, calendar, forms)
+- **Astro**: SSR pages, layouts, server-side encrypted HttpOnly session management middleware
+- **React**: Interactive components (cart, calendar, forms)
 - **TanStack Query**: Server state management and caching
 - **API Proxies**: Server-side proxy endpoints (`/api/*`) that unwrap session cookies and forward requests to backend with Bearer JWT auth headers
 

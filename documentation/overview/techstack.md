@@ -14,9 +14,9 @@ This document outlines the architecture for a public-facing Rental Application.
 
 **Core Framework:**
 
-- **Astro 7:** Configured for SSR (output: 'server') to handle SEO and dynamic content.
-- **React 19:** Interactive components (Cart, Calendar, Checkout).
-- **TypeScript 6:** Shared types between Frontend and Backend.
+- **Astro:** Configured for SSR (output: 'server') to handle SEO and dynamic content.
+- **React:** Interactive components (Cart, Calendar, Checkout).
+- **TypeScript:** Frontend types describe the client and API contracts; backend types are defined independently in Go.
 
 **State & API:**
 
@@ -25,7 +25,7 @@ This document outlines the architecture for a public-facing Rental Application.
 
 ### 2. Backend Layer (Go)
 
-- **Language:** Go (Golang 1.27).
+- **Language:** Go.
 - **Role:** Stateless Business Logic.
 - **API:** Exposes REST endpoints (e.g., `POST /reservations`, `GET /equipment/{id}/availability`, `GET /calendar/availability`).
 - **Email:** Uses Noop Email Service (mock implementation) for transactional emails (Reservation Confirmations).

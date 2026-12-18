@@ -1,12 +1,12 @@
 # Equipment Rental System (Magazyn)
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue.svg)](https://www.typescriptlang.org/)
-[![Astro](https://img.shields.io/badge/Astro-7.4-orange.svg)](https://astro.build/)
-[![React](https://img.shields.io/badge/React-19.3-blue.svg)](https://reactjs.org/)
-[![Go](https://img.shields.io/badge/Go-1.27.3-blue.svg)](https://golang.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-2.118-blue.svg)](https://supabase.com/)
-[![Docker](https://img.shields.io/badge/Docker-24.0-blue.svg)](https://www.docker.com/)
-[![Caddy](https://img.shields.io/badge/Caddy-2.6-blue.svg)](https://caddyserver.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-in_use-blue.svg)](https://www.typescriptlang.org/)
+[![Astro](https://img.shields.io/badge/Astro-in_use-orange.svg)](https://astro.build/)
+[![React](https://img.shields.io/badge/React-in_use-blue.svg)](https://reactjs.org/)
+[![Go](https://img.shields.io/badge/Go-in_use-blue.svg)](https://golang.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-in_use-blue.svg)](https://supabase.com/)
+[![Docker](https://img.shields.io/badge/Docker-in_use-blue.svg)](https://www.docker.com/)
+[![Caddy](https://img.shields.io/badge/Caddy-in_use-blue.svg)](https://caddyserver.com/)
 
 ## 📋 Table of Contents
 
@@ -44,12 +44,12 @@ The Equipment Rental System with a mobile-accessible web application. The system
 
 ## 🛠 Tech Stack & Architecture
 
-| Layer        | Technology                                               |
-| ------------ | -------------------------------------------------------- |
-| **Frontend** | Astro 7 (SSR) + React 19 + TypeScript 6 + TanStack Query |
-| **Backend**  | Go (net/http) + Email Service (Noop)                     |
-| **Database** | Supabase (PostgreSQL + Auth + Storage)                   |
-| **Deploy**   | Docker Compose + Caddy                                   |
+| Layer        | Technology                                        |
+| ------------ | ------------------------------------------------- |
+| **Frontend** | Astro (SSR) + React + TypeScript + TanStack Query |
+| **Backend**  | Go (net/http) + Email Service (Noop)              |
+| **Database** | Supabase (PostgreSQL + Auth + Storage)            |
+| **Deploy**   | Docker Compose + Caddy                            |
 
 ### 📐 Architecture Diagrams
 
@@ -64,12 +64,13 @@ The Equipment Rental System with a mobile-accessible web application. The system
 
 ### 🤖 AI Tooling Directories
 
-| Directory | Purpose                                                        |
-| --------- | -------------------------------------------------------------- |
-| `.agent/` | AI coding assistant configuration (rules, commands, workflows) |
-| `.ai/`    | AI-generated content (issue drafts, prompts, context files)    |
+| Directory / file                  | Purpose                                                        |
+| --------------------------------- | -------------------------------------------------------------- |
+| `.agent/`                         | AI coding assistant configuration (rules, commands, workflows) |
+| `.github/copilot-instructions.md` | Repository-wide instructions for GitHub Copilot                |
+| `.ai/`                            | AI-generated content (issue drafts, prompts, context files)    |
 
-> These directories are used by AI coding assistants (Cursor, Windsurf, etc.) and are not part of the application runtime.
+> These configuration files and directories support AI coding assistants, including GitHub Copilot, and are not part of the application runtime.
 
 ## 🚀 Getting Started
 

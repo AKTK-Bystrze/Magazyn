@@ -28,7 +28,7 @@ This project follows the [Conventional Commits](https://www.conventionalcommits.
 | `refactor:` | No release | Code restructuring (no feature/bug change) | `refactor: extract auth service`<br>`refactor(ui): simplify component` |
 | `perf:` | Patch (v1.0.0 → v1.0.1) | Performance improvements | `perf: optimize database queries`<br>`perf(frontend): lazy load images` |
 | `test:` | No release | Adding or updating tests | `test: add unit tests for auth`<br>`test(e2e): add reservation flow` |
-| `build:` | No release | Build system or dependencies | `build: update webpack config`<br>`build: upgrade to React 19` |
+| `build:` | No release | Build system or dependencies | `build: update frontend build config`<br>`build: update dependency tooling` |
 | `ci:` | No release | CI/CD configuration changes | `ci: add PR title validation`<br>`ci: optimize workflow caching` |
 | `chore:` | No release | Maintenance tasks, tooling | `chore: update dependencies`<br>`chore: clean up old files` |
 | `revert:` | Depends on reverted commit | Reverting a previous commit | `revert: remove feature X` |
