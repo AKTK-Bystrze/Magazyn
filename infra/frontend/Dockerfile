@@ -1,5 +1,4 @@
-# Use Node.js 25 Alpine as the base image for building
-FROM node:25-alpine AS builder
+FROM node:26.15.0-alpine AS builder
 
 # Set working directory
 WORKDIR /app
@@ -29,7 +28,7 @@ ENV PUBLIC_APP_URL=$PUBLIC_APP_URL
 RUN npm run build && npm prune --omit=dev
 
 # --- Runtime Stage ---
-FROM node:25-alpine AS runtime
+FROM node:26.15.0-alpine AS runtime
 
 # Install wget for health checks
 RUN apk add --no-cache wget

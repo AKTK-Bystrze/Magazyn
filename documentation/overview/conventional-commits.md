@@ -22,7 +22,6 @@ Use a type that matches the primary change, such as `feat`, `fix`, `docs`,
 `refactor`, `test`, `ci`, or `chore`. Keep the description short and specific.
 
 ## Commit messages and pull request titles
-
 ```text
 <type>(<scope>): <description>
 
