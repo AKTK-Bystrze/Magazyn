@@ -14,3 +14,9 @@ Use this file as a navigation entry point.
 - **Project documentation and task-to-code map**: [documentation index](../documentation/README.md).
 
 Read only the relevant guidance, verify paths and patterns in the code, and follow the selected workflow for implementation and verification.
+
+## Implementation routing
+
+- Before executing frontend implementation tasks, read [the frontend implementation command](../.agent/commands/implementation.md).
+- Read only relevant entries from [.agent/rules/](../.agent/rules/) and [documentation/](../documentation/) for the task.
+- The constitution and configured Spec Kit workflow remain authoritative.

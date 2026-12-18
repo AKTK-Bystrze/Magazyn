@@ -2,6 +2,8 @@
 
 Use the checks relevant to the change. The applicable Spec Kit artifacts and constitution are authoritative; this checklist supplements them and must not add conflicting requirements.
 
+The configured Spec Kit workflow runs this checklist as the final code-review gate after implementation. Review the implementation together with `spec.md`, `plan.md`, `tasks.md`, the constitution, relevant feature-specific checklists, and the repository documentation.
+
 ## Architecture and security
 
 - Backend requests follow `handler` → `service` → `repository`; business logic remains in services.
