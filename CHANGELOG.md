@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.2](https://github.com/AKTK-Bystrze/Magazyn/compare/v0.12.1...v0.12.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **ci:** generate ephemeral SESSION_ENCRYPTION_KEY for local E2E runs ([#375](https://github.com/AKTK-Bystrze/Magazyn/issues/375)) ([20e5705](https://github.com/AKTK-Bystrze/Magazyn/commit/20e57051d219cf71e9c40d77e856900dc5d8bbeb))
+
 ## [0.12.1](https://github.com/AKTK-Bystrze/Magazyn/compare/v0.12.0...v0.12.1) (2026-11-08)
 
 
