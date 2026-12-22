@@ -41,8 +41,8 @@ on:
         description: 'Supabase service role key (required for remote mode)'
         required: false
       SESSION_ENCRYPTION_KEY:
-        description: 'Session encryption key for HttpOnly cookies (64-char hex string)'
-        required: true
+        description: 'Session encryption key for HttpOnly cookies (64-char hex string, required for remote mode)'
+        required: false
 
 jobs:
   e2e:
@@ -88,6 +88,13 @@ jobs:
       - name: Setup Playwright
         uses: ./.github/actions/setup-playwright
 
+      - name: Set local SESSION_ENCRYPTION_KEY
+        if: inputs.supabase-mode == 'local'
+        run: |
+          if [ -z "${SESSION_ENCRYPTION_KEY}" ]; then
+            echo "SESSION_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          fi
+
       - name: Deploy E2E Stack (Local)
         if: inputs.supabase-mode == 'local'
         uses: ./.github/actions/deploy-e2e-stack
@@ -95,7 +102,7 @@ jobs:
           supabase-url: ${{ env.PUBLIC_SUPABASE_URL }}
           supabase-anon-key: ${{ env.PUBLIC_SUPABASE_ANON_KEY }}
           supabase-service-role-key: ${{ env.SUPABASE_SERVICE_ROLE_KEY }}
-          session-encryption-key: ${{ secrets.SESSION_ENCRYPTION_KEY }}
+          session-encryption-key: ${{ env.SESSION_ENCRYPTION_KEY }}
 
       - name: Check Remote Environment
         id: check_remote
